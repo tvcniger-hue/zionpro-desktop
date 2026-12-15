@@ -1,0 +1,33 @@
+{
+  "name": "zionpro",
+  "productName": "ZionPro",
+  "version": "1.0.0",
+  "description": "Church presentation and worship service software",
+  "main": "main.js",
+  "author": "ZionPro",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.zionpro.app",
+    "productName": "ZionPro",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "server.js", "stream.js", "web/**/*", "build/icon.png", "package.json"],
+    "asarUnpack": ["node_modules/ffmpeg-static/**"],
+    "win": { "target": ["nsis"], "icon": "build/icon.png" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true },
+    "mac": { "target": ["dmg"], "icon": "build/icon.png", "category": "public.app-category.productivity" },
+    "linux": { "target": ["AppImage"], "icon": "build/icon.png", "category": "Office" }
+  }
+}
