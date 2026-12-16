@@ -1,8 +1,14 @@
 name: Build ZionPro installers
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
@@ -12,10 +18,14 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npx electron-builder --publish never
+      - run: node tools/fonts.js
+      - run: npx electron-builder --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-artifact@v4
         with:
           name: ZionPro-${{ matrix.os }}
           path: |
             dist/*.exe
+            dist/latest.yml
             dist/*.dmg
