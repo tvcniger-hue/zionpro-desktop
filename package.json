@@ -1,7 +1,7 @@
 {
   "name": "zionpro",
   "productName": "ZionPro",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Church presentation and worship service software",
   "main": "main.js",
   "author": "ZionPro",
@@ -9,25 +9,74 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --publish never",
-    "dist:win": "electron-builder --win --publish never"
+    "dist": "node tools/fonts.js && electron-builder --publish never",
+    "dist:win": "node tools/fonts.js && electron-builder --win --publish never",
+    "release": "node tools/fonts.js && electron-builder --publish always",
+    "fonts": "node tools/fonts.js"
   },
   "dependencies": {
-    "ffmpeg-static": "^5.2.0"
+    "ffmpeg-static": "^5.2.0",
+    "electron-updater": "^6.3.9"
   },
   "devDependencies": {
     "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/space-grotesk": "^5.1.0",
+    "@fontsource/anton": "^5.1.0",
+    "@fontsource/archivo-black": "^5.1.0",
+    "@fontsource/bebas-neue": "^5.1.0",
+    "@fontsource/montserrat": "^5.1.0",
+    "@fontsource/oswald": "^5.1.0"
   },
   "build": {
     "appId": "com.zionpro.app",
     "productName": "ZionPro",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "preload.js", "server.js", "stream.js", "web/**/*", "build/icon.png", "package.json"],
-    "asarUnpack": ["node_modules/ffmpeg-static/**"],
-    "win": { "target": ["nsis"], "icon": "build/icon.png" },
-    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true },
-    "mac": { "target": ["dmg"], "icon": "build/icon.png", "category": "public.app-category.productivity" },
-    "linux": { "target": ["AppImage"], "icon": "build/icon.png", "category": "Office" }
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "server.js",
+      "stream.js",
+      "web/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "build/icon.png",
+      "category": "Office"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "releaseType": "release"
+      }
+    ]
   }
 }

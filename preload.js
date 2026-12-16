@@ -5,4 +5,15 @@ contextBridge.exposeInMainWorld('zionDesktop',{
  openDisplay:o=>ipcRenderer.invoke('zp:openDisplay',o),
  closeDisplays:()=>ipcRenderer.invoke('zp:closeDisplays'),
  hasDisplay:()=>ipcRenderer.invoke('zp:hasDisplay'),
- streamInfo:()=>ipcRenderer.invoke('zp:streamInfo')});
+ streamInfo:()=>ipcRenderer.invoke('zp:streamInfo'),
+ writeBackup:(n,t)=>ipcRenderer.invoke('zp:writeBackup',n,t),
+ openBackups:()=>ipcRenderer.invoke('zp:openBackups'),
+ printPdf:o=>ipcRenderer.invoke('zp:printPdf',o),
+ pickFolder:()=>ipcRenderer.invoke('zp:pickFolder'),
+ syncRead:f=>ipcRenderer.invoke('zp:syncRead',f),
+ syncWrite:(f,t)=>ipcRenderer.invoke('zp:syncWrite',f,t),
+ syncMediaList:f=>ipcRenderer.invoke('zp:syncMediaList',f),
+ syncMediaRead:(f,n)=>ipcRenderer.invoke('zp:syncMediaRead',f,n),
+ syncMediaWrite:(f,n,b)=>ipcRenderer.invoke('zp:syncMediaWrite',f,n,b),
+ fetchJson:u=>ipcRenderer.invoke('zp:fetchJson',u),
+ openOutput:()=>ipcRenderer.invoke('zp:openOutput')});

@@ -1,4 +1,4 @@
-const {app,BrowserWindow,ipcMain,screen,session,desktopCapturer,Menu,shell}=require('electron');
+const {app,BrowserWindow,ipcMain,screen,session,desktopCapturer,Menu,shell,dialog}=require('electron');
 const path=require('path'),fs=require('fs'),crypto=require('crypto');
 const {startServer}=require('./server'),{startStream}=require('./stream');
 const PORT=47821,SPORT=47822; /* fixed, so the saved songs and settings stay in the same place every time */
@@ -26,7 +26,35 @@ ipcMain.handle('zp:openDisplay',(e,o)=>{const n=[1,2,3].includes(o&&o.n)?o.n:1;c
  w.on('closed',()=>{if(displays[n]===w)delete displays[n];});displays[n]=w;return true;});
 ipcMain.handle('zp:closeDisplays',()=>{for(const k in displays){try{displays[k].destroy();}catch{}delete displays[k];}return true;});
 ipcMain.handle('zp:hasDisplay',()=>!!(displays[1]&&!displays[1].isDestroyed()));
+const backupDir=()=>path.join(app.getPath('documents'),'ZionPro Backups');
+ipcMain.handle('zp:writeBackup',(e,name,text)=>{try{if(typeof name!=='string'||!/^[\w.\-]+\.json$/.test(name)||typeof text!=='string')return{ok:false};const dir=backupDir();fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,name),text);
+  const files=fs.readdirSync(dir).filter(f=>/^zionpro-auto-.*\.json$/.test(f)).sort();while(files.length>14){try{fs.unlinkSync(path.join(dir,files.shift()));}catch{}}return{ok:true,dir};}catch(err){return{ok:false,error:String(err.message||err)};}});
+ipcMain.handle('zp:openBackups',()=>{try{fs.mkdirSync(backupDir(),{recursive:true});}catch{}return shell.openPath(backupDir());});
+ipcMain.handle('zp:printPdf',async(e,o)=>{try{const w=BrowserWindow.fromWebContents(e.sender);const name=String((o&&o.name)||'ZionPro slides').replace(/[^\w .-]/g,'').trim()||'ZionPro slides';
+  const r=await dialog.showSaveDialog(w,{title:'Save slides as PDF',defaultPath:path.join(app.getPath('documents'),name+'.pdf'),filters:[{name:'PDF',extensions:['pdf']}]});if(r.canceled||!r.filePath)return{ok:false,canceled:true};
+  const buf=await e.sender.printToPDF({printBackground:true,preferCSSPageSize:true,margins:{marginType:'none'}});fs.writeFileSync(r.filePath,buf);shell.showItemInFolder(r.filePath);return{ok:true,file:r.filePath};}catch(err){return{ok:false,error:String(err.message||err)};}});
+const okFolder=f=>typeof f==='string'&&f.length>1&&fs.existsSync(f)&&fs.statSync(f).isDirectory();
+const okName=n=>typeof n==='string'&&/^[\w-]+\.\w{1,5}$/.test(n);
+ipcMain.handle('zp:pickFolder',async e=>{const r=await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender),{title:'Choose the shared ZionPro folder',properties:['openDirectory','createDirectory']});return r.canceled||!r.filePaths[0]?null:r.filePaths[0];});
+ipcMain.handle('zp:syncRead',(e,f)=>{if(!okFolder(f))throw new Error('The shared folder cannot be reached. Is Google Drive for desktop running?');const p=path.join(f,'zionpro-library.json');return fs.existsSync(p)?fs.readFileSync(p,'utf8'):null;});
+ipcMain.handle('zp:syncWrite',(e,f,t)=>{if(!okFolder(f)||typeof t!=='string')throw new Error('The shared folder cannot be reached.');const p=path.join(f,'zionpro-library.json'),tmp=p+'.'+process.pid+'.tmp';fs.writeFileSync(tmp,t);fs.renameSync(tmp,p);return true;});
+ipcMain.handle('zp:syncMediaList',(e,f)=>{if(!okFolder(f))return[];const d=path.join(f,'media');return fs.existsSync(d)?fs.readdirSync(d).filter(okName):[];});
+ipcMain.handle('zp:syncMediaRead',(e,f,n)=>{if(!okFolder(f)||!okName(n))return null;const p=path.join(f,'media',n);return fs.existsSync(p)?fs.readFileSync(p):null;});
+ipcMain.handle('zp:syncMediaWrite',(e,f,n,buf)=>{if(!okFolder(f)||!okName(n))throw new Error('bad name');const d=path.join(f,'media');fs.mkdirSync(d,{recursive:true});const p=path.join(d,n),tmp=p+'.tmp';fs.writeFileSync(tmp,Buffer.from(buf));fs.renameSync(tmp,p);return true;});
+ipcMain.handle('zp:fetchJson',async(e,url)=>{const u=new URL(url);if(u.protocol!=='https:'||u.hostname!=='lrclib.net')throw new Error('blocked');const r=await require('electron').net.fetch(url,{headers:{'User-Agent':'ZionPro/1.2 (church presentation software)'}});if(!r.ok)throw new Error('The lyrics service answered '+r.status);return r.json();});
+let outWin=null;ipcMain.handle('zp:openOutput',()=>{if(outWin&&!outWin.isDestroyed()){outWin.focus();return true;}
+ outWin=new BrowserWindow({width:1280,height:720,title:'ZionPro overlay',backgroundColor:'#00b140',autoHideMenuBar:true,webPreferences:webPrefs});outWin.setMenuBarVisibility(false);outWin.loadURL(`http://localhost:${PORT}/?pin=${cfg.pin}#overlay-key`);outWin.on('closed',()=>{outWin=null;});return true;});
 ipcMain.handle('zp:streamInfo',()=>({port:SPORT,pin:streamPin}));
+
+/* Updates: checks GitHub for a newer version, downloads it quietly, and installs it only when ZionPro is closed, so a service is never interrupted. */
+let updater=null,manualCheck=false;
+function setupUpdates(){if(!app.isPackaged)return;try{updater=require('electron-updater').autoUpdater;}catch{return;}
+ updater.autoDownload=true;updater.autoInstallOnAppQuit=true;
+ updater.on('update-downloaded',i=>{dialog.showMessageBox(main||undefined,{type:'info',title:'ZionPro update',message:'ZionPro '+i.version+' is ready.',detail:'It will install the next time you close ZionPro. Nothing changes during a service.',buttons:['OK','Restart and install now'],defaultId:0}).then(r=>{if(r.response===1)updater.quitAndInstall();});});
+ updater.on('update-not-available',()=>{if(manualCheck){manualCheck=false;dialog.showMessageBox(main||undefined,{type:'info',title:'ZionPro update',message:'You have the latest version ('+app.getVersion()+').'});}});
+ updater.on('error',e=>{if(manualCheck){manualCheck=false;dialog.showMessageBox(main||undefined,{type:'warning',title:'ZionPro update',message:'Could not check for updates.',detail:'Check the internet connection and try again.\n\n'+(e&&e.message||'')});}});
+ setTimeout(()=>{try{updater.checkForUpdates().catch(()=>{});}catch{}},15000);}
+function checkNow(){if(!updater){dialog.showMessageBox(main||undefined,{type:'info',title:'ZionPro update',message:'Updates work in the installed app only.'});return;}manualCheck=true;try{updater.checkForUpdates().catch(()=>{});}catch{}}
 app.on('second-instance',()=>{if(main){if(main.isMinimized())main.restore();main.focus();}});
 app.whenReady().then(async()=>{
  loadCfg();
@@ -38,6 +66,7 @@ app.whenReady().then(async()=>{
  /* Going live picks the congregation display window by itself, so nobody is asked what to share (and the operator screen can never be streamed by mistake). */
  session.defaultSession.setDisplayMediaRequestHandler(async(req,cb)=>{try{const srcs=await desktopCapturer.getSources({types:['window']});const pick=srcs.find(s=>/^ZionPro display$/.test(s.name));
    if(!pick)return cb({});const r={video:pick};if(process.platform==='win32')r.audio='loopback';cb(r);}catch{cb({});}});
- Menu.setApplicationMenu(Menu.buildFromTemplate([...(process.platform==='darwin'?[{role:'appMenu'}]:[]),{role:'editMenu'},{label:'View',submenu:[{role:'zoomIn'},{role:'zoomOut'},{role:'resetZoom'},{type:'separator'},{role:'togglefullscreen'}]},{role:'windowMenu'}]));
+ Menu.setApplicationMenu(Menu.buildFromTemplate([...(process.platform==='darwin'?[{role:'appMenu'}]:[]),{role:'editMenu'},{label:'View',submenu:[{role:'zoomIn'},{role:'zoomOut'},{role:'resetZoom'},{type:'separator'},{role:'togglefullscreen'}]},{role:'windowMenu'},{label:'Help',submenu:[{label:'Check for updates…',click:checkNow},{label:'ZionPro version '+app.getVersion(),enabled:false}]}]));
+ setupUpdates();
  createMain();});
 app.on('window-all-closed',()=>app.quit());

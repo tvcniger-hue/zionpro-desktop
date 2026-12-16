@@ -2,8 +2,8 @@
 const http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
 const okId=s=>/^[\w-]{1,40}$/.test(s||'')?s:null;
 const lanIps=()=>Object.values(os.networkInterfaces()).flat().filter(i=>i&&i.family==='IPv4'&&!i.internal).map(i=>i.address);
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png'};
-const STATIC=/^\/(manifest\.webmanifest|icons\/[\w.-]+|bibles\/[\w.-]+)$/;
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.css':'text/css','.woff2':'font/woff2','.mjs':'text/javascript','.svg':'image/svg+xml','.jpg':'image/jpeg','.ico':'image/x-icon'};
+const STATIC=/^\/(manifest\.webmanifest|icons\/[\w.-]+|bibles\/[\w.-]+|fonts\/[\w.-]+|vendor\/[\w.-]+)$/;
 const isLocal=a=>a==='127.0.0.1'||a==='::1'||a==='::ffff:127.0.0.1';
 function startServer({dir,port,pin,mediaDir,host='0.0.0.0'}){
  const clients=new Set();try{fs.rmSync(mediaDir,{recursive:true,force:true});}catch{}fs.mkdirSync(mediaDir,{recursive:true});
