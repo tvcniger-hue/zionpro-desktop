@@ -6,24 +6,64 @@
    "thumb": "blue-flow.jpg"
   },
   {
-   "name": "Golden glow",
-   "file": "golden-glow.mp4",
-   "thumb": "golden-glow.jpg"
+   "name": "Neon corridor",
+   "file": "neon-corridor.mp4",
+   "thumb": "neon-corridor.jpg"
   },
   {
-   "name": "Purple haze",
-   "file": "purple-haze.mp4",
-   "thumb": "purple-haze.jpg"
+   "name": "Neon tunnel",
+   "file": "neon-tunnel.mp4",
+   "thumb": "neon-tunnel.jpg"
   },
   {
-   "name": "Emerald calm",
-   "file": "emerald-calm.mp4",
-   "thumb": "emerald-calm.jpg"
+   "name": "Particle vortex",
+   "file": "particle-vortex.mp4",
+   "thumb": "particle-vortex.jpg"
   },
   {
-   "name": "Crimson ember",
-   "file": "crimson-ember.mp4",
-   "thumb": "crimson-ember.jpg"
+   "name": "Ring of fire",
+   "file": "ring-of-fire.mp4",
+   "thumb": "ring-of-fire.jpg"
+  },
+  {
+   "name": "Colour bokeh",
+   "file": "colour-bokeh.mp4",
+   "thumb": "colour-bokeh.jpg"
+  },
+  {
+   "name": "Teal ribbon",
+   "file": "teal-ribbon.mp4",
+   "thumb": "teal-ribbon.jpg"
+  },
+  {
+   "name": "Blue whirl",
+   "file": "blue-whirl.mp4",
+   "thumb": "blue-whirl.jpg"
+  },
+  {
+   "name": "Blue light burst",
+   "file": "blue-light-burst.mp4",
+   "thumb": "blue-light-burst.jpg"
+  },
+  {
+   "name": "Teal galaxy",
+   "file": "teal-galaxy.mp4",
+   "thumb": "teal-galaxy.jpg"
+  },
+  {
+   "name": "Golden light burst",
+   "file": "golden-light-burst.mp4",
+   "thumb": "golden-light-burst.jpg"
+  },
+  {
+   "name": "Film reel",
+   "file": "film-reel.mp4",
+   "thumb": "film-reel.jpg"
+  },
+  {
+   "name": "Cross at sunset",
+   "file": "cross-at-sunset.mp4",
+   "thumb": "cross-at-sunset.jpg"
   },
   {
    "name": "Sunrise ribbons",
