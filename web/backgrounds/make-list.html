@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZionPro background list maker</title>
+<style>body{font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif;max-width:720px;margin:32px auto;padding:0 16px;color:#1a2030}h1{font-size:22px}button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid #9aa4b5;background:#fff;cursor:pointer}button.p{background:#b86e00;color:#fff;border-color:#b86e00}li{margin:4px 0}code{background:#eef1f6;padding:2px 6px;border-radius:4px}.n{width:100%;font:inherit;padding:4px 6px}</style></head><body>
+<h1>ZionPro background list maker</h1>
+<ol><li>Click <b>Choose the folder</b> and select the folder on your computer that holds your background videos and pictures.</li>
+<li>Type a nice name for each video if you want.</li>
+<li>Click <b>Make index.json</b>. A file called <code>index.json</code> downloads.</li>
+<li>Upload the videos and <code>index.json</code> into the <code>backgrounds</code> folder on your server. Replace the old <code>index.json</code>.</li></ol>
+<p><button class="p" id="pick">Choose the folder</button> <button id="mk" disabled>Make index.json</button></p>
+<input type="file" id="f" webkitdirectory multiple hidden>
+<ul id="list" style="list-style:none;padding:0"></ul><p id="msg"></p>
+<script>
+const $=s=>document.querySelector(s);let items=[];
+$('#pick').onclick=()=>$('#f').click();
+$('#f').onchange=e=>{const fs=[...e.target.files];const vids=fs.filter(f=>/\.(mp4|webm|m4v|mov)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name));
+ const allImgs=fs.filter(f=>/\.(jpe?g|png|webp)$/i.test(f.name));const base=n=>n.replace(/\.[^.]+$/,'').toLowerCase();const vbase=new Set(vids.map(v=>base(v.name)));
+ const imgs=new Map(allImgs.filter(f=>vbase.has(base(f.name))).map(f=>[base(f.name),f.name]));
+ const pics=allImgs.filter(f=>!vbase.has(base(f.name))&&!/^thumb-/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name));
+ items=[...vids,...pics].map(f=>{const b=f.name.replace(/\.[^.]+$/,'');return{name:b.replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),file:f.name,thumb:/\.(jpe?g|png|webp)$/i.test(f.name)?(allImgs.some(x=>x.name==='thumb-'+f.name)?'thumb-'+f.name:''):(imgs.get(b.toLowerCase())||'')};});
+ $('#list').replaceChildren(...items.map((it,i)=>{const li=document.createElement('li');const inp=document.createElement('input');inp.className='n';inp.value=it.name;inp.oninput=()=>items[i].name=inp.value;li.append(inp);const s=document.createElement('small');s.textContent=it.file;li.append(s);return li;}));
+ $('#mk').disabled=!items.length;$('#msg').textContent=items.length?items.length+' video(s) and picture(s) found.':'No videos or pictures found in that folder (mp4, webm, mov, jpg, png).';};
+$('#mk').onclick=()=>{const o={items:items.map(i=>i.thumb?i:{name:i.name,file:i.file})};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='index.json';a.click();$('#msg').textContent='Done. Upload index.json together with your videos.';};
+</script></body></html>

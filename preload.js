@@ -1,6 +1,8 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('zionDesktop',{
  version:'1.0.0',
+ appVersion:()=>ipcRenderer.invoke('zp:appVersion'),
+ checkUpdates:()=>ipcRenderer.invoke('zp:checkUpdates'),
  displays:()=>ipcRenderer.invoke('zp:displays'),
  openDisplay:o=>ipcRenderer.invoke('zp:openDisplay',o),
  closeDisplays:()=>ipcRenderer.invoke('zp:closeDisplays'),

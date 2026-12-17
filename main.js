@@ -35,6 +35,8 @@ ipcMain.handle('zp:printPdf',async(e,o)=>{try{const w=BrowserWindow.fromWebConte
   const buf=await e.sender.printToPDF({printBackground:true,preferCSSPageSize:true,margins:{marginType:'none'}});fs.writeFileSync(r.filePath,buf);shell.showItemInFolder(r.filePath);return{ok:true,file:r.filePath};}catch(err){return{ok:false,error:String(err.message||err)};}});
 const okFolder=f=>typeof f==='string'&&f.length>1&&fs.existsSync(f)&&fs.statSync(f).isDirectory();
 const okName=n=>typeof n==='string'&&/^[\w-]+\.\w{1,5}$/.test(n);
+ipcMain.handle('zp:appVersion',()=>app.getVersion());
+ipcMain.handle('zp:checkUpdates',()=>{checkNow();return true;});
 ipcMain.handle('zp:pickFolder',async e=>{const r=await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender),{title:'Choose the shared ZionPro folder',properties:['openDirectory','createDirectory']});return r.canceled||!r.filePaths[0]?null:r.filePaths[0];});
 ipcMain.handle('zp:syncRead',(e,f)=>{if(!okFolder(f))throw new Error('The shared folder cannot be reached. Is Google Drive for desktop running?');const p=path.join(f,'zionpro-library.json');return fs.existsSync(p)?fs.readFileSync(p,'utf8'):null;});
 ipcMain.handle('zp:syncWrite',(e,f,t)=>{if(!okFolder(f)||typeof t!=='string')throw new Error('The shared folder cannot be reached.');const p=path.join(f,'zionpro-library.json'),tmp=p+'.'+process.pid+'.tmp';fs.writeFileSync(tmp,t);fs.renameSync(tmp,p);return true;});

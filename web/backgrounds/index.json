@@ -1,0 +1,79 @@
+{
+ "items": [
+  {
+   "name": "Deep blue flow",
+   "file": "blue-flow.mp4",
+   "thumb": "blue-flow.jpg"
+  },
+  {
+   "name": "Golden glow",
+   "file": "golden-glow.mp4",
+   "thumb": "golden-glow.jpg"
+  },
+  {
+   "name": "Purple haze",
+   "file": "purple-haze.mp4",
+   "thumb": "purple-haze.jpg"
+  },
+  {
+   "name": "Emerald calm",
+   "file": "emerald-calm.mp4",
+   "thumb": "emerald-calm.jpg"
+  },
+  {
+   "name": "Crimson ember",
+   "file": "crimson-ember.mp4",
+   "thumb": "crimson-ember.jpg"
+  },
+  {
+   "name": "Sunrise ribbons",
+   "file": "sunrise-ribbons.jpg",
+   "thumb": "thumb-sunrise-ribbons.jpg"
+  },
+  {
+   "name": "Royal silk",
+   "file": "royal-silk.jpg",
+   "thumb": "thumb-royal-silk.jpg"
+  },
+  {
+   "name": "Deep waves",
+   "file": "deep-waves.jpg",
+   "thumb": "thumb-deep-waves.jpg"
+  },
+  {
+   "name": "Heavenly rays",
+   "file": "heavenly-rays.jpg",
+   "thumb": "thumb-heavenly-rays.jpg"
+  },
+  {
+   "name": "Light of the cross",
+   "file": "light-of-the-cross.jpg",
+   "thumb": "thumb-light-of-the-cross.jpg"
+  },
+  {
+   "name": "Sky and clouds",
+   "file": "sky-and-clouds.jpg",
+   "thumb": "thumb-sky-and-clouds.jpg"
+  },
+  {
+   "name": "Rose gold",
+   "file": "rose-gold.jpg",
+   "thumb": "thumb-rose-gold.jpg"
+  },
+  {
+   "name": "Navy and gold",
+   "file": "navy-and-gold.jpg",
+   "thumb": "thumb-navy-and-gold.jpg"
+  },
+  {
+   "name": "Ember flow",
+   "file": "ember-flow.jpg",
+   "thumb": "thumb-ember-flow.jpg"
+  },
+  {
+   "name": "Emerald silk",
+   "file": "emerald-silk.jpg",
+   "thumb": "thumb-emerald-silk.jpg"
+  }
+ ]
+}
