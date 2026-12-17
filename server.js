@@ -10,7 +10,7 @@ function serveFile(req,res,f,extra){const st=fs.statSync(f);const ty=types[path.
 const STATIC=/^\/(manifest\.webmanifest|icons\/[\w.-]+|bibles\/[\w.-]+|fonts\/[\w.-]+|vendor\/[\w.-]+|backgrounds\/[\w.-]+)$/;
 const isLocal=a=>a==='127.0.0.1'||a==='::1'||a==='::ffff:127.0.0.1';
 function startServer({dir,port,pin,mediaDir,host='0.0.0.0'}){
- const clients=new Set(),followers=new Set();let lastFollow='';setInterval(()=>{for(const f of followers)try{f.write(': hb\n\n');}catch{}},20000).unref();try{fs.rmSync(mediaDir,{recursive:true,force:true});}catch{}fs.mkdirSync(mediaDir,{recursive:true});
+ const clients=new Set(),followers=new Set(),istreams=new Set(),inbox=[],rate=new Map();let lastFollow='',acceptSubmit=false;setInterval(()=>rate.clear(),6e5).unref();setInterval(()=>{for(const f of followers)try{f.write(': hb\n\n');}catch{}},20000).unref();try{fs.rmSync(mediaDir,{recursive:true,force:true});}catch{}fs.mkdirSync(mediaDir,{recursive:true});
  const home=path.join(dir,'index.html');
  const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://x');
@@ -19,11 +19,22 @@ function startServer({dir,port,pin,mediaDir,host='0.0.0.0'}){
    res.writeHead(404);return res.end();}
   if(u.pathname==='/sw.js'){res.writeHead(404);return res.end();} /* the desktop app is already offline; no service worker needed */
   if(u.pathname==='/'||u.pathname==='/index.html'){
-   if(u.searchParams.get('pin')!==pin&&!isLocal(req.socket.remoteAddress)){res.writeHead(401,{'content-type':'text/plain'});return res.end('Add ?pin=<PIN> to the address. Open the Wireless and network screens window in ZionPro to see it.');}
+   if(u.searchParams.get('pin')!==pin&&u.searchParams.get('pin')!==pin+'-i'&&!isLocal(req.socket.remoteAddress)){res.writeHead(401,{'content-type':'text/plain'});return res.end('Add ?pin=<PIN> to the address. Open the Wireless and network screens window in ZionPro to see it.');}
    res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'});return res.end(fs.readFileSync(home));}
+  if(u.pathname==='/submit'&&req.method==='POST'){const ip=req.socket.remoteAddress||'?';const now=Date.now();const a=(rate.get(ip)||[]).filter(t=>now-t<6e5);let body='';req.on('data',c=>{body+=c;if(body.length>4096)req.destroy();});
+   req.on('end',()=>{let o;try{o=JSON.parse(body);}catch{res.writeHead(400);return res.end();}if(!acceptSubmit){res.writeHead(403);return res.end();}if(a.length>=5){res.writeHead(429);return res.end();}
+    const clean=(s,n)=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f<>]+/g,' ').replace(/\s+/g,' ').trim().slice(0,n);const kind=['prayer','question','testimony'].includes(o.kind)?o.kind:'prayer';const text=clean(o.text,400),name=clean(o.name,40);
+    if(text.length<2){res.writeHead(400);return res.end();}a.push(now);rate.set(ip,a);const m={type:'submit',id:now.toString(36)+Math.random().toString(36).slice(2,6),kind,name,text,ts:now};inbox.push(m);if(inbox.length>200)inbox.shift();
+    const j=JSON.stringify(m);for(const c of clients)try{c.write('data: '+j+'\n\n');}catch{}res.writeHead(204);res.end();});return;}
+  {const qp=u.searchParams.get('pin');if(qp===pin+'-i'&&u.pathname!=='/'&&u.pathname!=='/index.html'){ /* interpreter link: it can only send subtitle lines and read the on/off state */
+   if(u.pathname==='/events'){res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache',connection:'keep-alive'});res.write(': ok\n\n');istreams.add(res);req.on('close',()=>istreams.delete(res));return;}
+   if(u.pathname==='/send'&&req.method==='POST'){let b='';req.on('data',c=>{b+=c;if(b.length>4096)req.destroy();});req.on('end',()=>{let o;try{o=JSON.parse(b);}catch{res.writeHead(400);return res.end();}if(!o||o.type!=='interp'){res.writeHead(403);return res.end();}const j=JSON.stringify({type:'interp',text:String(o.text==null?'':o.text).slice(0,300),hello:o.hello?1:undefined});for(const c of clients)try{c.write('data: '+j+'\n\n');}catch{}res.writeHead(204);res.end();});return;}
+   res.writeHead(401);return res.end();}}
   if(u.pathname==='/follow'||u.pathname==='/follow/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'});return res.end(fs.readFileSync(home));}
   if(u.pathname==='/follow-events'){if(followers.size>=400){res.writeHead(503);return res.end();}res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache',connection:'keep-alive'});res.write(': ok\n\n');if(lastFollow)res.write('data: '+lastFollow+'\n\n');followers.add(res);req.on('close',()=>followers.delete(res));return;}
   if(u.searchParams.get('pin')!==pin){res.writeHead(401);return res.end();}
+  if(u.pathname==='/inbox'){res.writeHead(200,{'content-type':'application/json'});return res.end(JSON.stringify(inbox));}
+  if(u.pathname==='/inbox-del'&&req.method==='POST'){const id=u.searchParams.get('id');if(id==='*')inbox.length=0;else{const i=inbox.findIndex(x=>x.id===id);if(i>=0)inbox.splice(i,1);}res.writeHead(204);return res.end();}
   if(u.pathname==='/info'){res.writeHead(200,{'content-type':'application/json'});return res.end(JSON.stringify({ips:lanIps(),port,followers:followers.size}));}
   if(u.pathname==='/media'){const id=okId(u.searchParams.get('id'));if(!id){res.writeHead(400);return res.end();}const f=path.join(mediaDir,id);
    if(req.method==='POST'){const ty=u.searchParams.get('type')||'';const tmp=f+'.part';const ws=fs.createWriteStream(tmp);req.pipe(ws);ws.on('finish',()=>{try{fs.renameSync(tmp,f);fs.writeFileSync(f+'.type',/^[\w.+-]+\/[\w.+-]+$/.test(ty)?ty:'application/octet-stream');res.writeHead(204);}catch{res.writeHead(500);}res.end();});ws.on('error',()=>{res.writeHead(500);res.end();});return;}
@@ -32,7 +43,7 @@ function startServer({dir,port,pin,mediaDir,host='0.0.0.0'}){
     const hd={'content-type':ty,'accept-ranges':'bytes','content-length':b-a+1};if(code===206)hd['content-range']=`bytes ${a}-${b}/${st.size}`;res.writeHead(code,hd);if(req.method==='HEAD')return res.end();return fs.createReadStream(f,{start:a,end:b}).pipe(res);}
    res.writeHead(404);return res.end();}
   if(u.pathname==='/events'){res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache',connection:'keep-alive'});res.write(': ok\n\n');clients.add(res);req.on('close',()=>clients.delete(res));return;}
-  if(u.pathname==='/send'&&req.method==='POST'){let b='';req.on('data',c=>{b+=c;if(b.length>8e6)req.destroy();});req.on('end',()=>{try{JSON.parse(b);}catch{res.writeHead(400);return res.end();}let o={};try{o=JSON.parse(b);}catch{}if(o.type==='follow'){lastFollow=b;for(const f of followers)try{f.write('data: '+b+'\n\n');}catch{}res.writeHead(204);return res.end();}for(const c of clients)c.write('data: '+b+'\n\n');res.writeHead(204);res.end();});return;}
+  if(u.pathname==='/send'&&req.method==='POST'){let b='';req.on('data',c=>{b+=c;if(b.length>8e6)req.destroy();});req.on('end',()=>{try{JSON.parse(b);}catch{res.writeHead(400);return res.end();}let o={};try{o=JSON.parse(b);}catch{}if(o.type==='follow'){lastFollow=b;acceptSubmit=!!(o.on&&o.submit);for(const f of followers)try{f.write('data: '+b+'\n\n');}catch{}res.writeHead(204);return res.end();}if(o.type==='substat')for(const c of istreams)try{c.write('data: '+b+'\n\n');}catch{}for(const c of clients)c.write('data: '+b+'\n\n');res.writeHead(204);res.end();});return;}
   res.writeHead(404);res.end();});
  return new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,host,()=>resolve(server));});}
 module.exports={startServer,lanIps};

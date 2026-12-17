@@ -119,6 +119,9 @@ textarea.field{resize:vertical;min-height:90px}
 .layer .content{position:absolute;inset:0;transition:opacity .2s}
 .screen.clear .content{opacity:0}
 .screen .blk{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .15s;pointer-events:none}
+.screen .subt{position:absolute;left:50%;transform:translateX(-50%);width:fit-content;max-width:92%;text-align:center;color:#fff;font:700 3.4vw/1.25 system-ui,'Segoe UI',Arial,sans-serif;text-shadow:0 2px 8px #000;background:rgba(0,0,0,.62);padding:.3em .8em;border-radius:.4em;opacity:0;transition:opacity .25s;pointer-events:none;z-index:5;white-space:pre-wrap;overflow-wrap:anywhere}
+.screen .subt.on{opacity:1}.screen .subt[data-pos=b]{bottom:4%}.screen .subt[data-pos=t]{top:4%}.screen .subt[data-size=s]{font-size:2.5vw}.screen .subt[data-size=l]{font-size:4.5vw}
+.screen.clear .subt{opacity:0!important}
 .screen.black .blk{opacity:1}
 /* right monitor */
 .mon{padding:10px;display:flex;flex-direction:column;gap:12px;overflow:auto}
@@ -206,6 +209,12 @@ html.ov #app,html.ov #remote,html.ov #disp,html.ov #stage{display:none}
 html.rm #app{display:none}
 html.rm #remote{display:flex;flex-direction:column;gap:12px}
 html.rm #remote>*{flex:none}
+.rpv{position:relative;border-radius:10px;overflow:hidden;border:3px solid var(--line);background:#000}.rpv .screen{width:100%;display:block}.rpv.on{border-color:var(--live)}
+.rpvtag{position:absolute;left:8px;top:8px;font:700 11px system-ui;letter-spacing:.08em;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.65);color:#fff;z-index:5}.rpv.on .rpvtag{background:var(--live)}
+.rbibmode .rpan{display:none}.rvb{padding:16px 8px!important}.rtabs{display:flex;gap:8px}.rtab{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font:700 16px system-ui}.rtab.on{background:var(--live);border-color:var(--live);color:#fff}
+.rbib,.rsvc{display:flex;flex-direction:column;gap:10px}.rbib[hidden],.rsvc[hidden]{display:none}.rg1{display:flex;gap:8px}.rbin{flex:1;font-size:17px;padding:12px}.rbin.bad{border-color:#c0392b;background:#fdecea}.rbsel{font-size:16px;padding:12px;width:100%}
+.rvg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.rv{padding:14px 0;font:700 18px system-ui;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}.rv.on{background:var(--live);border-color:var(--live);color:#fff}
+.rbtn.on{background:#c0392b;border-color:#c0392b;color:#fff}
 html.rm body{overflow:auto}
 .rbtn{padding:20px 10px;font-size:18px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:600}
 .rbtn.big{background:var(--live);border-color:var(--live);color:#fff}
@@ -287,11 +296,11 @@ const fold=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const IC={music:'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01',layout:'M3 3h18v18H3zM3 9h18M9 21V9',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',play:'M6 4l14 8-14 8z',pause:'M7 4v16M17 4v16',prev:'M19 5v14L8 12zM5 5v14',next:'M5 5v14l11-7zM19 5v14',x:'M18 6L6 18M6 6l12 12',plus:'M12 5v14M5 12h14',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',search:'M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zM21 21l-4.3-4.3',timer:'M12 8v5l3 2M12 22a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 2h6',star:'M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z',monitor:'M3 4h18v12H3zM8 20h8M12 16v4',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',download:'M12 3v12m0 0l-4-4m4 4l4-4M4 21h16',upload:'M12 15V3m0 0L8 7m4-4l4 4M4 21h16',copy:'M9 9h11v11H9zM5 15V5h10',sparkle:'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',type:'M4 7V4h16v3M9 20h6M12 4v16',square:'M4 4h16v16H4z',eyeoff:'M3 3l18 18M10.6 6.1A9 9 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3.2 3.7M6.6 6.6C4 8.3 3 12 3 12s4 6 9 6a9 9 0 0 0 4-1',phone:'M7 2h10v20H7zM11 18h2',text:'M4 6h16M4 12h16M4 18h10',folder:'M3 6h6l2 2h10v11H3z',vol:'M4 9v6h4l5 4V5L8 9zM17 8a5 5 0 0 1 0 8',chev:'M6 9l6 6 6-6',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4'};
 const ico=(n,fill)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','i');s.setAttribute('viewBox','0 0 24 24');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',IC[n]||'');if(fill)p.setAttribute('fill','currentColor');s.append(p);return s;};
 function toast(msg,ms=2600){$$('.toast').forEach(t=>t.remove());const t=h('div',{class:'toast',role:'status'},msg);document.body.append(t);setTimeout(()=>t.remove(),ms);}
-const APP_VER='1.4.0';
+const APP_VER='1.6.3';
 function webCheckUpdate(){if(!('serviceWorker'in navigator)||!/^https?:/.test(location.protocol))return toast('Updates are applied when you reload this page.');navigator.serviceWorker.getRegistration().then(async r=>{if(!r)return toast('Reload this page to get the newest version.');toast('Checking for updates…');try{await r.update();}catch{return toast('Could not check. Check the internet connection and try again.');}
  const w=r.installing||r.waiting;if(!w)return toast('You have the latest version ('+APP_VER+').');toast('Update found. Reloading…');const go=()=>setTimeout(()=>location.reload(),900);if(w.state==='activated')go();else w.addEventListener('statechange',()=>{if(w.state==='activated')go();});setTimeout(go,6000);}).catch(()=>toast('Could not check for updates.'));}
 const DESK=window.zionDesktop||null;if(DESK&&DESK.appVersion)DESK.appVersion().then(v=>{window._dv=v;}).catch(()=>{});
-const OUTN=+((location.hash.match(/^#display([23])$/)||[])[1]||1),IS_DISPLAY=/^#display[23]?$/.test(location.hash),IS_REMOTE=location.hash==='#remote',IS_STAGE=location.hash==='#stage',IS_OVL=/^#overlay(-key)?$/.test(location.hash),IS_FOLLOW=/\/follow\/?$/.test(location.pathname),IS_OP=!IS_DISPLAY&&!IS_REMOTE&&!IS_STAGE&&!IS_OVL&&!IS_FOLLOW;
+const OUTN=+((location.hash.match(/^#display([23])$/)||[])[1]||1),IS_DISPLAY=/^#display[23]?$/.test(location.hash),IS_REMOTE=location.hash==='#remote',IS_STAGE=location.hash==='#stage',IS_OVL=/^#overlay(-key)?$/.test(location.hash),IS_FOLLOW=/\/follow\/?$/.test(location.pathname),IS_INTERP=location.hash==='#interpreter',IS_OP=!IS_DISPLAY&&!IS_REMOTE&&!IS_STAGE&&!IS_OVL&&!IS_FOLLOW&&!IS_INTERP;
 
 /* ---------- storage ---------- */
 const MEM=new Map();let _db;
@@ -320,10 +329,12 @@ function aspectWH(a){const[x,y]=(a||'16:9').split(':').map(Number);return{W:1920
 const bgCSS=b=>!b?'#000':b.type==='css'?(b.css||b.c1||'#000'):b.type==='gradient'?`linear-gradient(${b.angle??160}deg,${b.c1},${b.c2})`:(b.c1||'#000');
 function buildBg(bg,st){const d=h('div',{class:'bg'});d.style.background=bgCSS(bg);
  if(bg&&bg.type==='media'&&(bg.mediaId||bg.url)){d.style.background=bg.c1||'#000';const su=bg.url?new URL(bg.url,document.baseURI).href:null;
-  if(bg.mediaType==='video'&&!st){const v=h('video',{muted:true,loop:true,autoplay:true,playsInline:true});v.muted=true;d.append(v);if(su){v.src=su;v.play().catch(()=>{});}else mediaURL(bg.mediaId).then(u=>{if(u){v.src=u;v.play().catch(()=>{});}});}
+  const rt=Math.min(2,Math.max(.25,+bg.rate||1));
+  if(bg.mediaType==='video'&&!st){const v=h('video',{muted:true,loop:true,autoplay:true,playsInline:true});v.muted=true;v.defaultPlaybackRate=rt;v.playbackRate=rt;v.addEventListener('loadedmetadata',()=>{v.playbackRate=rt;});v.addEventListener('play',()=>{if(v.playbackRate!==rt)v.playbackRate=rt;});d.append(v);if(su){v.src=su;v.play().catch(()=>{});}else mediaURL(bg.mediaId).then(u=>{if(u){v.src=u;v.play().catch(()=>{});}});}
   else if(bg.mediaType==='video'&&bg.thumb){d.append(h('img',{src:su?new URL(bg.thumb,document.baseURI).href:bg.thumb}));}
   else if(bg.mediaType==='video'&&su){d.append(h('video',{muted:true,preload:'metadata',src:su+'#t=0.1'}));}
-  else if(bg.mediaType==='image'){const i=h('img');d.append(i);if(su)i.src=su;else mediaURL(bg.mediaId).then(u=>{if(u)i.src=u;});}}
+  else if(bg.mediaType==='image'){const i=h('img');d.append(i);if(su)i.src=su;else mediaURL(bg.mediaId).then(u=>{if(u)i.src=u;});}
+  if(bg.op!=null&&bg.op<1)d.querySelectorAll('img,video').forEach(e=>{e.style.opacity=Math.max(.05,bg.op);});}
  if(bg&&bg.dim)d.append(h('div',{style:{background:`rgba(0,0,0,${bg.dim})`}}));return d;}
 const VAL={top:'flex-start',middle:'center',bottom:'flex-end'};
 function textStyle(t,size){let s=`font-family:${fstack(t.font)};font-size:${size}px;font-weight:${t.weight||700};font-style:${t.italic?'italic':'normal'};color:${t.color||'#fff'};text-align:${t.align||'center'};line-height:${t.lh||1.25};white-space:pre-wrap;overflow-wrap:anywhere;`;
@@ -404,7 +415,7 @@ function buildMedia(slide,theme,layer,st,hq){const m=slide.media||{};const c=h('
  else if(m.type==='audio'){c.style.cssText+='display:flex;align-items:center;justify-content:center;';c.append(h('div',{style:textStyle(theme,(theme.size||78)*.7)},'♪ '+(m.name||'')));
   if(!st){const a=h('audio',{loop:!!slide.loop});layer._media=a;mediaURL(m.id).then(u=>{if(u){a.src=u;a.play().catch(()=>document.dispatchEvent(new CustomEvent('audio-locked')));}});}}
  return c;}
-const bgKey=b=>b?[b.type,b.mediaId||b.url||'',b.css||'',b.c1||'',b.c2||'',b.angle??'',b.dim||0].join('|'):'';
+const bgKey=b=>b?[b.type,b.mediaId||b.url||'',b.css||'',b.c1||'',b.c2||'',b.angle??'',b.dim||0,b.op??1,b.rate??1].join('|'):'';
 const videosReady=l=>new Promise(res=>{const vs=[...l.querySelectorAll('.bg video')].filter(v=>v.readyState<2);if(!vs.length)return res();let n=vs.length;const d=()=>{if(--n<=0)res();};vs.forEach(v=>v.addEventListener('loadeddata',d,{once:true}));setTimeout(res,700);});
 function makeScreen({aspect='16:9',fill=false,st=false,hq=false}={}){
  const root=h('div',{class:'screen'});const wrap=h('div',{class:'wrap'});const blk=h('div',{class:'blk'});root.append(wrap,blk);
@@ -979,7 +990,7 @@ async function aiVerseRefs(q){const sm=await sampleAI();if(!sm)return null;
  if(!Array.isArray(r))return null;return r.filter(x=>x&&typeof x.ref==='string'&&parseRef(x.ref)).slice(0,5).map(x=>({ref:x.ref,text:'',score:1,src:'AI'}));}
 /* ---------- relay link (optional, for phones on the same network; needs relay.js) ---------- */
 let relayHandler=null;
-const RELAYTYPES=new Set(['follow','rstate','cmd','state','hello','hb','bye','ident','vctl','media-req','media-url','vstate','dstat']);
+const RELAYTYPES=new Set(['follow','interp','sub','substat','rstate','cmd','state','hello','hb','bye','ident','vctl','media-req','media-url','vstate','dstat','bchap','rreq']);
 function startRelay(){const pin=new URLSearchParams(location.search).get('pin');if(!/^https?:/.test(location.protocol)||!pin)return false;
  try{const es=new EventSource('/events?pin='+encodeURIComponent(pin));es.onopen=()=>{relayOpen&&relayOpen();};es.onmessage=e=>{try{relayHandler&&relayHandler(JSON.parse(e.data));}catch{}};
   relayPost=m=>{if(!RELAYTYPES.has(m.type))return;fetch('/send?pin='+encodeURIComponent(pin),{method:'POST',body:JSON.stringify(m)}).catch(()=>{});};return true;}catch{return false;}}
@@ -989,6 +1000,8 @@ function bootDisplay(){const de=document.documentElement;de.classList.add('dm');
  const root=$('#disp');root.classList.remove('hide');const scr=makeScreen({fill:true});scr.el.style.height='100%';root.append(scr.el);
  const standby=h('div',{class:'standby'},(OUTN>1?'Screen '+OUTN+' connected. ':'ZionPro display connected. ')+(DESK?'Waiting for the operator.':'Click once to fill the screen and allow sound. Press F or Esc to leave full screen.'));root.append(standby);
  let seq=null,curTheme=null,isOwn=false,curB='',bgmEl=null;
+ const subEl=h('div',{class:'subt'});scr.el.insertBefore(subEl,scr.el.querySelector('.blk'));let subT=0;
+ const drawSub=s=>{clearTimeout(subT);if(!s||!s.text){subEl.classList.remove('on');return;}subEl.textContent=s.text;subEl.dataset.size=s.size||'m';subEl.dataset.pos=s.pos||'b';subEl.classList.add('on');};
  const fs=()=>{if(document.fullscreenElement)document.exitFullscreen();else de.requestFullscreen&&de.requestFullscreen().catch(()=>{});};
  addEventListener('click',e=>{if(!document.fullscreenElement&&!(window.__tb&&window.__tb.contains(e.target)))de.requestFullscreen&&de.requestFullscreen().catch(()=>{});});addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')fs();});
  document.addEventListener('fullscreenchange',()=>standby.classList.toggle('hide',!!document.fullscreenElement||seq!=null));
@@ -996,7 +1009,8 @@ function bootDisplay(){const de=document.documentElement;de.classList.add('dm');
  addEventListener('pointerdown',()=>{const m=scr.media;if(m){m.muted=false;m.play().catch(()=>{});}document.querySelectorAll('video,audio').forEach(v=>{if(v.muted&&!v._forceMute){v.muted=false;}});});
  document.addEventListener('audio-locked',()=>send({type:'dstat',locked:true}));
  const apply=m=>{
-  if(m.type==='state'){scr.setAspect(m.aspect||'16:9');
+  if(m.type==='sub'){drawSub(m);return;}
+  if(m.type==='state'){drawSub(m.sub);scr.setAspect(m.aspect||'16:9');
    let live=m.live,black=m.black,clear=m.clear;isOwn=false;
    if(OUTN>1){const o=(m.outs||{})[OUTN];if(o){black=o.black;clear=o.clear;if(!o.follow){live=o.live;isOwn=true;}}}
    if(live){if(live.seq!==seq){seq=live.seq;curTheme=live.theme;scr.show(live.slide,live.theme,{trans:live.trans||(m.live&&m.live.trans),ms:live.ms});if(OUTN>1&&!isOwn)scr.el.querySelectorAll('video,audio').forEach(v=>{v.muted=true;v._forceMute=true;});}standby.classList.add('hide');}
@@ -1021,15 +1035,15 @@ function bootDisplay(){const de=document.documentElement;de.classList.add('dm');
 /* ---------- livestream text overlay (browser source for OBS, vMix, Streamlabs) ---------- */
 
 /* ---------- follow-along: the congregation reads the live words on their own phones (needs the desktop app or relay.js) ---------- */
-function followPayload(){const s=S.settings;if(!s.followOn)return{type:'follow',on:false};const lv=OP.live;if(!lv||!lv.slide)return{type:'follow',on:true,mode:'idle'};
- if(OP.black)return{type:'follow',on:true,mode:'black'};if(OP.clear)return{type:'follow',on:true,mode:'clear'};
+function followPayload(){const s=S.settings;if(!s.followOn)return{type:'follow',on:false};const lv=OP.live;if(!lv||!lv.slide)return{type:'follow',on:true,submit:!!s.inboxOn,sub:(OP.sub&&OP.sub.text)||'',mode:'idle'};
+ if(OP.black)return{type:'follow',on:true,submit:!!s.inboxOn,mode:'black'};if(OP.clear)return{type:'follow',on:true,submit:!!s.inboxOn,mode:'clear'};
  const sl=lv.slide,th=lv.theme||{},it=itemById(lv.itemId);const lines=[];
  if(sl.kind==='title'){[sl.title,sl.body].filter(Boolean).forEach(x=>lines.push({t:String(x),k:'t'}));}
  else if(sl.cols){sl.cols.forEach(c=>{lines.push({t:c.abbr,k:'h'});c.verses.forEach(([n,t])=>lines.push({t:(n!=null?n+' ':'')+t,k:'v'}));});}
  else if(sl.verses){sl.verses.forEach(([n,t])=>lines.push({t:(n!=null?n+' ':'')+t,k:'v'}));}
  else if(typeof sl.text==='string'&&(!sl.kind||sl.kind==='text')){stripChords(sl.text).split('\n').forEach(x=>lines.push({t:x,k:'l'}));}
  const bg=th.bg&&th.bg.type!=='media'?bgCSS(th.bg):'#0b1020';
- return{type:'follow',on:true,mode:lines.length?'live':'other',seq:lv.seq,note:lines.length?'':(it?itemTitle(it):''),lines:lines.slice(0,60),ref:sl.ref&&(sl.refKind==='bible'||th.songTitle)?String(sl.ref):'',head:it&&it.type==='song'?itemTitle(it):'',bg,fg:th.color||'#ffffff',refColor:th.refColor||'#e8c37a',font:th.font||'',align:th.align||'center'};}
+ return{type:'follow',on:true,submit:!!s.inboxOn,sub:(OP.sub&&OP.sub.text)||'',mode:lines.length?'live':'other',seq:lv.seq,note:lines.length?'':(it?itemTitle(it):''),lines:lines.slice(0,60),ref:sl.ref&&(sl.refKind==='bible'||th.songTitle)?String(sl.ref):'',head:it&&it.type==='song'?itemTitle(it):'',bg,fg:th.color||'#ffffff',refColor:th.refColor||'#e8c37a',font:th.font||'',align:th.align||'center'};}
 let FOLLOWT=0,FOLLOWLAST='';const pushFollowSoon=()=>{if(!relayPost)return;clearTimeout(FOLLOWT);FOLLOWT=setTimeout(()=>{try{const j=JSON.stringify(followPayload());if(j===FOLLOWLAST)return;FOLLOWLAST=j;relayPost(JSON.parse(j));}catch{}},90);};
 function bootFollow(){document.title='ZionPro follow-along';const de=document.documentElement;de.style.cssText='height:100%;background:#0b1020';
  const lsG=k=>{try{return localStorage.getItem(k);}catch{return null;}},lsS=(k,v)=>{try{localStorage.setItem(k,v);}catch{}};
@@ -1040,40 +1054,120 @@ function bootFollow(){document.title='ZionPro follow-along';const de=document.do
  const mkb=(t,f,lbl)=>h('button',{'aria-label':lbl||t,onclick:f,style:'font:inherit;font-size:16px;font-weight:700;min-width:52px;height:44px;border-radius:12px;border:1px solid rgba(128,128,128,.5);background:rgba(128,128,128,.22);color:inherit'},t);
  const styleBtn=mkb('',()=>{style=style==='screen'?'dark':style==='dark'?'light':'screen';lsS('zpfStyle',style);paint();},'Change colours');
  const bar=h('div',{style:'display:flex;gap:10px;justify-content:center;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.25)'},mkb('A−',()=>{scale=Math.max(.6,scale-.12);lsS('zpfScale',scale);paint();},'Smaller text'),mkb('A+',()=>{scale=Math.min(2.2,scale+.12);lsS('zpfScale',scale);paint();},'Bigger text'),styleBtn);
- document.body.append(h('div',{style:'position:fixed;inset:0;display:flex;flex-direction:column'},status,main,bar));
+ const subBar=h('div',{style:'display:none;padding:10px 16px;font-weight:700;line-height:1.3;background:rgba(232,195,122,.2);border-left:5px solid #e8c37a;border-right:5px solid #e8c37a;text-align:center'});
+ const reqBtn=mkb('Prayer / question',()=>openForm(),'Send a prayer request or question');reqBtn.style.display='none';reqBtn.style.padding='0 14px';bar.append(reqBtn);
+ document.body.append(h('div',{style:'position:fixed;inset:0;display:flex;flex-direction:column'},status,subBar,main,bar));
+ let snap=null;
+ const dlb=h('button',{'aria-label':'Save this slide as a picture',title:'Save as picture (JPEG)',style:'position:fixed;right:14px;top:44px;z-index:5;width:46px;height:46px;border-radius:50%;border:1px solid rgba(128,128,128,.55);background:rgba(128,128,128,.28);color:inherit;display:none;align-items:center;justify-content:center;padding:0',onclick:()=>saveJpeg()});
+ dlb.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>';document.body.append(dlb);
+ const saveJpeg=async()=>{const q=snap;if(!q)return;const land=innerWidth>innerHeight,W=land?1920:1080,H=land?1080:1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  let base=q.base||'#0b1020',img=null;const bgs=q.bg||'';
+  if(bgs){const um=bgs.match(/url\((['"]?)(data:image\/[^'")]+)\1\)/);const gm=bgs.match(/^linear-gradient\((-?[\d.]+)deg,\s*(#[0-9a-fA-F]{3,8}),\s*(#[0-9a-fA-F]{3,8})\)/);const cm=bgs.match(/^#[0-9a-fA-F]{3,8}$/);
+   if(um){try{img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=um[2];});}catch{}const tail=bgs.match(/,\s*(#[0-9a-fA-F]{3,8})\s*$/);if(tail)base=tail[1];}
+   else if(gm){const a=(+gm[1]-90)*Math.PI/180,cx=W/2,cy=H/2,r=Math.abs(W*Math.cos(a))/2+Math.abs(H*Math.sin(a))/2;const gr=g.createLinearGradient(cx-Math.cos(a)*r,cy-Math.sin(a)*r,cx+Math.cos(a)*r,cy+Math.sin(a)*r);gr.addColorStop(0,gm[2]);gr.addColorStop(1,gm[3]);base=gr;}
+   else if(cm)base=bgs;}
+  g.fillStyle=base;g.fillRect(0,0,W,H);
+  if(img&&img.width){const k=Math.max(W/img.width,H/img.height),w=img.width*k,hh=img.height*k;g.drawImage(img,(W-w)/2,(H-hh)/2,w,hh);}
+  const fam=q.font?fstack(q.font):'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif',M=land?110:90,maxW=W-2*M,maxH=H-2*M-(q.head?50:0)-(q.ref?70:0);
+  const wrap=(t,fs,wt)=>{g.font=`${wt} ${fs}px ${fam}`;const out=[];let ln='';for(const w of String(t).split(/\s+/)){const tr=ln?ln+' '+w:w;if(ln&&g.measureText(tr).width>maxW){out.push(ln);ln=w;}else ln=tr;}if(ln)out.push(ln);return out;};
+  const lay=fs=>{const rows=[];let hgt=0;for(const l of q.lines){const k=l.k==='h'?.7:l.k==='t'?1.15:1,f=fs*k;if(!l.t||!l.t.trim()){hgt+=f*.5;rows.push({gap:f*.5});continue;}const ws=wrap(l.t,f,700);ws.forEach(x=>{rows.push({t:x,f,h:l.k==='h'});hgt+=f*1.3;});if(l.k==='h')hgt+=f*.3;}return{rows,hgt};};
+  let fs=64,L=lay(fs);while(L.hgt>maxH&&fs>18){fs-=2;L=lay(fs);}
+  const total=L.hgt+(q.head?50:0)+(q.ref?70:0);let y=(H-total)/2;const ax=q.al==='left'?M:W/2;g.textAlign=q.al==='left'?'left':'center';g.textBaseline='top';
+  if(q.head){g.font=`700 26px ${fam}`;g.globalAlpha=.65;g.fillStyle=q.fg;g.fillText(String(q.head).toUpperCase(),ax,y);g.globalAlpha=1;y+=50;}
+  for(const r of L.rows){if(r.gap){y+=r.gap;continue;}g.font=`700 ${r.f}px ${fam}`;g.fillStyle=r.h?q.accent:q.fg;if(!img){g.shadowColor='transparent';}else{g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=8;g.shadowOffsetY=2;}g.fillText(r.t,ax,y);y+=r.f*1.3+(r.h?r.f*.3:0);}
+  if(q.ref){g.shadowColor='transparent';g.font=`600 ${Math.round(fs*.8)}px ${fam}`;g.fillStyle=q.accent;y+=24;g.fillText(String(q.ref),ax,y);}
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(!blob){status.textContent='Could not save the picture.';return;}
+  const nm=((q.ref||q.head||'slide').replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,50)||'slide')+'.jpg';
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href);},4000);
+  status.textContent='Picture saved';setTimeout(()=>{status.textContent='Following live';},2200);};
  const msg=(t,sub)=>{inner.replaceChildren(h('div',{style:'text-align:center;font-size:22px;line-height:1.4;opacity:.9'},t),...(sub?[h('div',{style:'text-align:center;font-size:15px;opacity:.65;margin-top:8px'},sub)]:[]));};
  const paint=()=>{const p=cur;const dark=style==='dark',light=style==='light';
+  {const sb=!!(p&&p.on&&p.sub&&p.mode!=='black'&&p.mode!=='clear');subBar.style.display=sb?'block':'none';if(sb){subBar.textContent=p.sub;subBar.style.fontSize=Math.round(20*Math.min(scale,1.5))+'px';}reqBtn.style.display=p&&p.on&&p.submit?'':'none';}
   const bg=!p||p.mode!=='live'||style!=='screen'?(light?'#f6f3ec':'#0b1020'):(p.bg||'#0b1020'),fg=light?'#1b1f2a':(style==='screen'&&p&&p.fg)||'#fff';
   de.style.background=bg;document.body.style.background=bg;document.body.style.color=fg;styleBtn.textContent=style==='screen'?'Match screen':style==='dark'?'Dark':'Light';
+  snap=null;dlb.style.display='none';
   if(!p){msg('Connecting…');return;}
   if(!p.on){msg('Follow-along is switched off','Ask the media team if you would like to follow on your phone.');return;}
   if(p.mode==='idle'){msg('Waiting for the service to start','This page updates by itself. You can leave it open.');return;}
   if(p.mode==='black'||p.mode==='clear'){msg('·');return;}
   if(p.mode==='other'){msg(p.note||'…','Showing on the main screen');return;}
-  const accent=style==='screen'&&p.refColor?p.refColor:(light?'#8a5a12':'#e8c37a');const al=p.align==='left'?'left':'center';
+  const accent=style==='screen'&&p.refColor?p.refColor:(light?'#8a5a12':'#e8c37a');const al=p.align==='left'?'left':'center';snap={bg:style==='screen'?p.bg:'',base:bg,fg,accent,al,font:p.font,lines:p.lines,ref:p.ref,head:p.head};
   const body=h('div',{style:`text-align:${al};line-height:1.35;font-weight:700;font-family:${p.font?fstack(p.font):'inherit'}`},...p.lines.map(l=>h('div',{style:l.k==='h'?`font-size:.7em;opacity:.85;color:${accent};margin-top:.5em`:l.k==='t'?'font-size:1.15em':'min-height:.6em'},l.t||'\u00a0')));
   inner.replaceChildren(...(p.head?[h('div',{style:`text-align:${al};font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-bottom:10px`},p.head)]:[]),body,...(p.ref?[h('div',{style:`text-align:${al};margin-top:14px;font-weight:600;color:${accent};font-size:.9em`},p.ref)]:[]));
   let fs=Math.round(34*scale),n=0;body.style.fontSize=fs+'px';inner.style.fontSize=Math.round(fs*.8)+'px';while(main.scrollHeight>main.clientHeight+2&&fs>17&&n++<40){fs=Math.round(fs*.93);body.style.fontSize=fs+'px';inner.style.fontSize=Math.round(fs*.8)+'px';}
-  main.scrollTop=0;try{main.animate([{opacity:.2},{opacity:1}],{duration:260});}catch{}};
+  dlb.style.display='flex';main.scrollTop=0;try{main.animate([{opacity:.2},{opacity:1}],{duration:260});}catch{}};
+ let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(cur)paint();},250);});
  const connect=()=>{let es;try{es=new EventSource('follow-events');}catch{status.textContent='This browser cannot follow along.';return;}
   es.onopen=()=>{status.textContent='Following live';};es.onerror=()=>{status.textContent='Reconnecting…';};
   es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m&&m.type==='follow'){cur=m;paint();}}catch{}};};
+ const openForm=()=>{const kinds=[['prayer','Prayer request'],['question','Question'],['testimony','Testimony']];let kind='prayer';const ov=h('div',{style:'position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:9'});
+  const mkIn=(t,ph)=>h(t,{placeholder:ph,style:'width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px;border-radius:10px;border:1px solid #3a4560;background:#141a28;color:#fff'});
+  const nm=mkIn('input','Your name (optional)');nm.maxLength=40;const tx=mkIn('textarea','Type here…');tx.rows=5;tx.maxLength=400;const msgEl=h('div',{style:'font-size:14px;min-height:20px'});
+  const kb=kinds.map(([k,l])=>h('button',{onclick:()=>{kind=k;kb.forEach((b,i)=>b.style.background=kinds[i][0]===k?'#b86e00':'#2a3350');},style:`flex:1;font:inherit;font-size:14px;font-weight:700;padding:10px 6px;border-radius:10px;border:0;color:#fff;background:${k==='prayer'?'#b86e00':'#2a3350'}`},l));
+  const send=h('button',{style:'flex:1;font:inherit;font-size:17px;font-weight:700;padding:14px;border-radius:12px;border:0;background:#b86e00;color:#fff',onclick:async()=>{const t=tx.value.trim();if(t.length<2){msgEl.textContent='Please type something first.';return;}send.disabled=true;msgEl.textContent='Sending…';
+    try{const r=await fetch('submit',{method:'POST',body:JSON.stringify({kind,name:nm.value,text:t})});if(r.status===204){msgEl.textContent='Thank you. Your message was sent to the media team.';tx.value='';setTimeout(()=>ov.remove(),1800);}else if(r.status===429){msgEl.textContent='Please wait a few minutes before sending another.';send.disabled=false;}else if(r.status===403){msgEl.textContent='Sending is switched off right now.';send.disabled=false;}else{msgEl.textContent='Could not send. Please try again.';send.disabled=false;}}catch{msgEl.textContent='Could not send. Check the Wi-Fi and try again.';send.disabled=false;}}},'Send');
+  const card=h('div',{style:'width:100%;max-width:520px;box-sizing:border-box;background:#0f1420;color:#e8ebf1;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;display:flex;flex-direction:column;gap:10px'},h('div',{style:'font-weight:700;font-size:18px'},'Send to the media team'),h('div',{style:'display:flex;gap:6px'},...kb),nm,tx,msgEl,h('div',{style:'display:flex;gap:10px'},h('button',{onclick:()=>ov.remove(),style:'font:inherit;font-size:17px;padding:14px 18px;border-radius:12px;border:0;background:#2a3350;color:#fff'},'Cancel'),send),h('div',{style:'font-size:12px;opacity:.65'},'Only the media team sees this. It is shown on the screen only if they choose to.'));
+  ov.append(card);document.body.append(ov);tx.focus();};
  try{const wl=()=>navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});wl();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wl();});}catch{}
  paint();connect();}
 async function followDialog(){const pin=RELAYPIN();const s=S.settings;const relay=/^https?:/.test(location.protocol)&&pin;
  if(!relay){modal({title:'Follow-along on phones',body:[h('p',null,'This lets everyone in the church read the words on their own phone, on the church Wi-Fi.'),h('p',null,'It needs the ZionPro desktop app, or relay.js running on the operator computer. It is not available in the plain web version.')],actions:[h('button',{class:'btn pri',onclick:e=>e.target.closest('.mback').querySelector('.btn.ghost').click()},'OK')]});return;}
  let info={};try{info=await(await fetch('/info?pin='+encodeURIComponent(pin))).json();}catch{}
  const host=(info.ips&&info.ips[0])||location.hostname,port=info.port||location.port||'80';const url=`http://${host}:${port}/follow`;
- const on=h('input',{type:'checkbox'});on.checked=!!s.followOn;const cnt=h('span',{class:'hint'});
+ const on=h('input',{type:'checkbox'});on.checked=!!s.followOn;const inb=h('input',{type:'checkbox'});inb.checked=!!s.inboxOn;const cnt=h('span',{class:'hint'});
  const cp=t=>{try{navigator.clipboard.writeText(t).then(()=>toast('Link copied'),()=>toast('Select the text and copy it'));}catch{toast('Select the text and copy it');}};
  const poll=async()=>{try{const j=await(await fetch('/info?pin='+encodeURIComponent(pin))).json();cnt.textContent=s.followOn?(j.followers||0)+' phone(s) connected right now':'';}catch{}};poll();const iv=setInterval(poll,4000);
  const m=modal({title:'Follow-along on phones',cls:'mid',onclose:()=>clearInterval(iv),body:[h('p',null,'Everyone connected to the church Wi-Fi can read the words that are on the main screen, on their own phone. They can make the text bigger and change the colours. They cannot change anything.'),
   h('label',{class:'row',style:'gap:8px'},on,h('b',null,'Let people follow on their phones')),
+  h('label',{class:'row',style:'gap:8px'},inb,h('span',null,'Also let them send prayer requests and questions to us (you choose what is shown)')),
   h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Connect by typing this in a web browser')),h('div',{class:'row',style:'flex-wrap:nowrap'},inp(url,{readOnly:true,onfocus:e=>e.target.select()}),h('button',{class:'btn',onclick:()=>cp(url)},ico('copy'),'Copy')),
   h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Or scan this QR code with the phone camera')),qrBox(url,190),cnt,
   (info.ips&&info.ips.length>1)?h('p',{class:'hint'},'This computer has several network addresses ('+info.ips.join(', ')+'). If phones cannot connect, use another one from this list in place of '+host+'.'):null,
   h('p',{class:'hint'},'Show the QR code on the screen before the service so people can scan it. Phones must be on the same Wi-Fi as this computer. Songs shown here follow the same copyright rules as the main screen.')],
-  actions:[h('button',{class:'btn pri',onclick:()=>{s.followOn=on.checked;save();FOLLOWLAST='';pushFollowSoon();clearInterval(iv);m.close();toast(s.followOn?'Follow-along is on.':'Follow-along is off.');}},'Done')]});}
+  actions:[h('button',{class:'btn pri',onclick:()=>{s.followOn=on.checked;s.inboxOn=inb.checked;save();FOLLOWLAST='';pushFollowSoon();clearInterval(iv);m.close();toast(s.followOn?'Follow-along is on.':'Follow-along is off.');}},'Done')]});}
+
+/* ---------- interpreter subtitles and prayer requests (phones; need the desktop app or relay.js) ---------- */
+const ICFG=()=>S.settings.interp||(S.settings.interp={on:false,secs:15,size:'m',pos:'b'});
+function setSub(t){const ic=ICFG();t=String(t||'').replace(/[\u0000-\u001f]+/g,' ').trim().slice(0,300);clearTimeout(OP.subT);OP.sub=t?{text:t,ts:Date.now()}:null;
+ if(t&&ic.secs>0)OP.subT=setTimeout(()=>setSub(''),ic.secs*1000);send({type:'sub',text:t,size:ic.size,pos:ic.pos});pushFollowSoon();const pb=$('#psub');if(pb)pb.classList.toggle('hide',!t);}
+function handleInterp(m){if(m.hello){send({type:'substat',on:!!ICFG().on});return;}if(!ICFG().on)return;setSub(m.text);}
+function addInbox(m,quiet){if(!m||!m.id||OP.inbox.some(x=>x.id===m.id))return;OP.inbox.unshift({id:m.id,kind:m.kind,name:m.name||'',text:m.text||'',ts:m.ts||Date.now(),shown:false});if(OP.inbox.length>200)OP.inbox.pop();
+ if(!quiet)toast('New '+(m.kind==='question'?'question':m.kind==='testimony'?'testimony':'prayer request')+' received',3500);updateInboxPill();OP.inboxRender&&OP.inboxRender();}
+function updateInboxPill(){const p=$('#pinbox');if(!p)return;const n=OP.inbox.filter(x=>!x.shown).length;p.classList.toggle('hide',!n);p.lastChild.textContent='Requests '+n;}
+function inboxDel(id){const pin=RELAYPIN();if(pin)fetch('/inbox-del?pin='+encodeURIComponent(pin)+'&id='+encodeURIComponent(id),{method:'POST'}).catch(()=>{});}
+async function inboxSync(){const pin=RELAYPIN();if(!pin||!/^https?:/.test(location.protocol))return;try{const a=await(await fetch('/inbox?pin='+encodeURIComponent(pin))).json();(a||[]).slice().reverse().forEach(m=>addInbox(m,true));}catch{}}
+function inboxDialog(){const KL={prayer:'Prayer request',question:'Question',testimony:'Testimony'};const list=h('div',{style:'display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto'});
+ const when=ts=>new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ const draw=()=>{list.replaceChildren(...(OP.inbox.length?OP.inbox.map(x=>{const mk=()=>({type:'text',title:x.text,body:KL[x.kind]+(x.name?' · '+x.name:'')});
+  return h('div',{class:'panel',style:'padding:10px;gap:6px;'+(x.shown?'opacity:.6':'')},h('div',{class:'row',style:'justify-content:space-between'},h('b',null,KL[x.kind]||'Request'),h('span',{class:'hint'},(x.name?x.name+' · ':'')+when(x.ts))),h('div',{style:'white-space:pre-wrap;overflow-wrap:anywhere'},x.text),
+   h('div',{class:'row'},h('button',{class:'btn sm pri',onclick:()=>{addItem(mk(),{present:true});x.shown=true;updateInboxPill();draw();}},ico('play'),'Show on screen'),h('button',{class:'btn sm',onclick:()=>{addItem(mk());x.shown=true;updateInboxPill();draw();toast('Added to the schedule');}},ico('plus'),'Add to schedule'),h('button',{class:'btn sm ghost',onclick:()=>{inboxDel(x.id);OP.inbox=OP.inbox.filter(y=>y!==x);updateInboxPill();draw();}},ico('x'),'Done')));}):[h('div',{class:'empty'},'Nothing yet. Requests sent from phones appear here. Nothing is shown on the screen until you click Show on screen.')]));};
+ draw();OP.inboxRender=draw;
+ const m=modal({title:'Prayer requests and questions',cls:'wide',onclose:()=>{OP.inboxRender=null;},body:[h('p',{class:'hint'},'Sent from phones on the follow-along page. Only you can see them. Showing one adds it to your schedule as a slide; delete it afterwards if you do not want to keep it. These requests are kept in memory only and are gone when ZionPro or the relay is closed.'),list],
+  actions:[h('button',{class:'btn',onclick:()=>{OP.inbox.forEach(x=>inboxDel(x.id));OP.inbox=[];updateInboxPill();draw();}},'Clear all'),h('button',{class:'btn pri',onclick:()=>m.close()},'Close')]});}
+async function interpDialog(){const pin=RELAYPIN();const relay=/^https?:/.test(location.protocol)&&pin;const ic=ICFG();
+ const on=h('input',{type:'checkbox'});on.checked=!!ic.on;const secs=sel([['0','Stay until the next line'],['8','8 seconds'],['15','15 seconds'],['30','30 seconds']],String(ic.secs));const size=sel([['s','Small'],['m','Medium'],['l','Large']],ic.size);const pos=sel([['b','Bottom of the screen'],['t','Top of the screen']],ic.pos);
+ const test=inp('',{placeholder:'Type a test line, then click Send test'});const box=h('div',{style:'display:flex;flex-direction:column;gap:10px'});
+ const cp=t=>{try{navigator.clipboard.writeText(t).then(()=>toast('Link copied'),()=>toast('Select the text and copy it'));}catch{toast('Select the text and copy it');}};
+ if(relay){let info={};try{info=await(await fetch('/info?pin='+encodeURIComponent(pin))).json();}catch{}const host=(info.ips&&info.ips[0])||location.hostname,port=info.port||location.port||'80';const url=`http://${host}:${port}/?pin=${pin}-i#interpreter`;
+  box.append(h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Give the interpreter this address (it can only send subtitle lines, nothing else)')),h('div',{class:'row',style:'flex-wrap:nowrap'},inp(url,{readOnly:true,onfocus:e=>e.target.select()}),h('button',{class:'btn',onclick:()=>cp(url)},ico('copy'),'Copy')),h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Or scan this QR code with their phone')),qrBox(url,170));}
+ else box.append(h('p',{class:'hint'},'To let the interpreter type on their own phone or laptop you need the ZionPro desktop app (or relay.js). You can still test subtitles below.'));
+ const m=modal({title:'Interpreter subtitles',cls:'mid',body:[h('p',null,'An interpreter types on a phone or laptop. Each line appears as a subtitle on the main screen, and under the words on the phones that follow along.'),
+  h('label',{class:'row',style:'gap:8px'},on,h('b',null,'Show interpreter subtitles')),h('div',{class:'g2'},lab('Remove a line after',secs),lab('Text size',size)),lab('Position',pos),box,
+  h('div',{class:'row',style:'flex-wrap:nowrap'},test,h('button',{class:'btn',onclick:()=>{ic.on=on.checked;if(!ic.on)return toast('Switch subtitles on first.');ic.secs=+secs.value;ic.size=size.value;ic.pos=pos.value;setSub(test.value);}},'Send test'),h('button',{class:'btn',onclick:()=>setSub('')},'Clear now'))],
+  actions:[h('button',{class:'btn pri',onclick:()=>{ic.on=on.checked;ic.secs=+secs.value;ic.size=size.value;ic.pos=pos.value;save();if(!ic.on)setSub('');send({type:'substat',on:!!ic.on});m.close();toast(ic.on?'Interpreter subtitles are on.':'Interpreter subtitles are off.');}},'Done')]});}
+function bootInterpreter(){document.title='ZionPro interpreter';const de=document.documentElement;de.style.cssText='height:100%;background:#0f1420';document.body.replaceChildren();document.body.style.cssText='margin:0;min-height:100%;background:#0f1420;color:#e8ebf1;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+ const st=h('div',{style:'font-size:14px;padding:10px 14px;background:#1a2030;text-align:center'},'Connecting…');let opOn=null,conn=false;
+ const ta=h('textarea',{rows:4,maxlength:300,placeholder:'Type the interpretation here. Press Enter to send.',style:'width:100%;box-sizing:border-box;font:inherit;font-size:22px;line-height:1.35;padding:12px;border-radius:12px;border:1px solid #3a4560;background:#141a28;color:#fff;resize:vertical'});
+ const live=h('input',{type:'checkbox'});const hist=h('div',{style:'display:flex;flex-direction:column;gap:6px;margin-top:12px'});const hl=[];
+ const paint=()=>{st.textContent=!relayPost?'Not connected. Open the link exactly as the operator gave it.':!conn?'Connecting…':opOn===false?'Connected, but the operator has not switched interpreter subtitles on yet.':'Connected. Lines you send appear on the main screen.';st.style.background=relayPost&&conn&&opOn!==false?'#12351f':'#3a2a12';};
+ const post=t=>{if(relayPost)relayPost({type:'interp',text:t});};
+ const drawHist=()=>hist.replaceChildren(...hl.map(t=>h('button',{onclick:()=>{ta.value=t;ta.focus();},style:'text-align:left;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #2d3650;background:#141a28;color:#cfd6e6'},t)));
+ const send=()=>{const t=ta.value.trim();if(!t)return;post(t);hl.unshift(t);hl.length=Math.min(hl.length,8);drawHist();ta.value='';ta.focus();};
+ const btn=(t,f,c)=>h('button',{onclick:f,style:`font:inherit;font-size:18px;font-weight:700;padding:14px 20px;border-radius:12px;border:0;background:${c};color:#fff;flex:1`},t);
+ ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});let lt;ta.addEventListener('input',()=>{if(!live.checked)return;clearTimeout(lt);lt=setTimeout(()=>post(ta.value.trim()),350);});
+ document.body.append(st,h('div',{style:'padding:14px;max-width:760px;margin:0 auto'},h('div',{style:'font-size:20px;font-weight:700;margin-bottom:10px'},'Interpreter'),ta,h('div',{style:'display:flex;gap:10px;margin-top:10px'},btn('Send',send,'#b86e00'),btn('Clear the screen',()=>post(''),'#3a4560')),h('label',{style:'display:flex;gap:8px;align-items:center;margin-top:12px;font-size:15px;opacity:.85'},live,'Show it as I type (before I press Send)'),hist));
+ relayHandler=m=>{if(m.type==='substat'){opOn=!!m.on;paint();}};relayOpen=()=>{conn=true;relayPost({type:'interp',hello:1});paint();};
+ if(!startRelay()){paint();return;}paint();setInterval(()=>{if(relayPost)relayPost({type:'interp',hello:1});},10000);}
 function bootOverlay(){const de=document.documentElement,key=location.hash==='#overlay-key';de.classList.add('ov');document.title='ZionPro overlay';
  de.style.background=key?'#00b140':'transparent';document.body.style.background=key?'#00b140':'transparent';
  const box=h('div',{style:'opacity:0;transition:opacity .25s ease;text-align:center;max-width:90vw'});document.body.append(h('div',{style:'position:fixed;left:0;right:0;bottom:0;padding:0 5vw 5vh;display:flex;justify-content:center;pointer-events:none'},box));
@@ -1092,17 +1186,38 @@ function bootOverlay(){const de=document.documentElement,key=location.hash==='#o
 function bootRemote(){document.documentElement.classList.add('rm');document.title='ZionPro remote';const r=$('#remote');
  const cur=h('div',{style:'font:600 20px var(--head);min-height:2.6em'},'Waiting for the operator…'),nxt=h('div',{class:'mut'},'');
  const st=h('div',{class:'pill'},h('span',{class:'dot'}),h('span',{id:'rst'},'Not connected'));const clkEl=h('div',{class:'mut',style:'text-align:center;font-variant-numeric:tabular-nums;min-height:1.4em'}),lst=h('div',{class:'rl'});let last=null;
+ const scr=makeScreen({st:true}),pvTag=h('div',{class:'rpvtag'},'STANDBY'),pv=h('div',{class:'rpv'},scr.el,pvTag);let pseq=null;
+ const pvApply=m=>{scr.setAspect(m.aspect||'16:9');const lv=m.live;if(lv){if(lv.seq!==pseq){pseq=lv.seq;scr.show(lv.slide,lv.theme,{trans:'none'});}}else if(pseq!==null){pseq=null;scr.show(null,{bg:{type:'color',c1:'#000'}},{trans:'none'});}
+  scr.black(m.black);scr.clear(m.clear);pv.classList.toggle('on',!!lv&&!m.black&&!m.clear);pvTag.textContent=m.black?'BLACK':m.clear?'CLEARED':lv?'LIVE':'STANDBY';bBlack.classList.toggle('on',!!m.black);bClear.classList.toggle('on',!!m.clear);};
  const cmd=c=>()=>{send({type:'cmd',cmd:c});if(navigator.vibrate)navigator.vibrate(15);};
- const B=(t,c,cls)=>h('button',{class:'rbtn '+(cls||''),onclick:cmd(c)},t);
- r.append(h('div',{class:'brand'},h('b'),'ZionPro remote'),st,h('div',{class:'panel',style:'padding:14px;gap:8px'},h('div',{class:'mlabel l'},'On screen'),cur,h('div',{class:'mlabel r'},'Next up'),nxt),
-  B('Next slide','next','big'),h('div',{class:'rg'},B('Previous','prev'),B('Go live','golive')),h('div',{class:'rg'},B('Black','black'),B('Clear','clear')),h('div',{class:'rg'},B('Previous item','pitem'),B('Next item','nitem')),clkEl,h('div',{class:'mlabel l'},'Order of service'),lst,
+ const B=(t,c,cls)=>h('button',{class:'rbtn '+(cls||''),onclick:cmd(c)},t);const bBlack=B('Black','black'),bClear=B('Clear','clear');
+ const rb={book:'John',chapter:3,bid:'',n:-1,live:[],key:''};let tab='svc';
+ const inRef=h('input',{class:'field rbin',placeholder:'Type e.g. John 3:16',enterkeyhint:'go',autocapitalize:'words',autocomplete:'off'}),selTr=h('select',{class:'field rbsel',onchange:()=>{rb.bid=selTr.value;q();}}),
+  selBk=h('select',{class:'field rbsel',onchange:()=>{rb.book=selBk.value;rb.chapter=1;fillCh();q();}},BOOKS.map(([n])=>h('option',{value:n},n))),selCh=h('select',{class:'field rbsel',onchange:()=>{rb.chapter=+selCh.value;q();}}),grid=h('div',{class:'rvg'});
+ const fillCh=()=>{const n=(BOOKS.find(b=>b[0]===rb.book)||[0,1])[1];selCh.replaceChildren(...Array.from({length:n},(_,i)=>h('option',{value:i+1},'Chapter '+(i+1))));selCh.value=rb.chapter;selBk.value=rb.book;};
+ const bcmd=o=>send({type:'cmd',cmd:'bible',book:rb.book,chapter:rb.chapter,bibleId:rb.bid||'',...o});
+ const drawGrid=()=>{if(rb.n<0){grid.replaceChildren(h('div',{class:'mut',style:'grid-column:1/-1'},'Loading verses…'));return;}if(!rb.n){grid.replaceChildren(h('div',{class:'mut',style:'grid-column:1/-1'},'This chapter is not on the computer yet. It downloads when the computer is online, or add this Bible under Library > Bible translations.'));return;}grid.replaceChildren(...Array.from({length:rb.n},(_,i)=>h('button',{class:'rv'+(rb.live.includes(i+1)?' on':''),onclick:()=>{bcmd({verse:i+1});if(navigator.vibrate)navigator.vibrate(15);}},String(i+1))));};
+ const q=()=>{rb.n=-1;drawGrid();bcmd({});};
+ const goRef=()=>{const p=parseRef(inRef.value);if(!p){inRef.classList.add('bad');setTimeout(()=>inRef.classList.remove('bad'),1500);return;}rb.book=p.book;rb.chapter=p.chapter;fillCh();rb.n=-1;drawGrid();bcmd(p.vs&&p.vs.length?{verse:p.vs[0]}:{});inRef.blur();};
+ inRef.addEventListener('keydown',e=>{if(e.key==='Enter')goRef();});
+ const bibEl=h('div',{class:'rbib',hidden:true},h('div',{class:'rg1'},inRef,h('button',{class:'rbtn',style:'padding:12px 18px;font-size:16px',onclick:goRef},'Go')),h('div',{class:'rg'},B('◀ Verse','prev','rvb'),B('Verse ▶','next','big rvb')),selTr,h('div',{class:'rg'},selBk,selCh),h('div',{class:'mlabel l'},'Tap the verse to show it'),grid);
+ const tSvc=h('button',{class:'rtab on',onclick:()=>setTab('svc')},'Service'),tBib=h('button',{class:'rtab',onclick:()=>setTab('bib')},'Bible');
+ const svcEl=h('div',{class:'rsvc'});
+ const setTab=t=>{tab=t;tSvc.classList.toggle('on',t==='svc');tBib.classList.toggle('on',t==='bib');svcEl.hidden=t!=='svc';bibEl.hidden=t!=='bib';r.classList.toggle('rbibmode',t==='bib');if(t==='bib'&&rb.n<=0)q();};
+ r.append(h('div',{class:'brand'},h('b'),'ZionPro remote'),st,pv,h('div',{class:'rtabs'},tSvc,tBib),bibEl,h('div',{class:'panel rpan',style:'padding:14px;gap:8px'},h('div',{class:'mlabel l'},'On screen'),cur,h('div',{class:'mlabel r'},'Next up'),nxt),
+  B('Next slide','next','big'),h('div',{class:'rg'},B('Previous','prev'),B('Go live','golive')),h('div',{class:'rg'},bBlack,bClear),svcEl);
+ svcEl.append(h('div',{class:'rg'},B('Previous item','pitem'),B('Next item','nitem')),clkEl,h('div',{class:'mlabel l'},'Order of service'),lst,
   h('p',{class:'hint'},'Works from the same browser, or from a phone through the relay (see Settings > Remote control in the operator).'));
- const on=m=>{if(m.type!=='rstate')return;cur.textContent=(m.black?'[BLACK] ':m.clear?'[CLEARED] ':'')+(m.live||'Nothing live');nxt.textContent=m.next||'End of service';$('#rst').textContent='Connected';st.classList.add('ok');last=m;drawList();drawClk();};
+ const on=m=>{if(m.type==='state'){pvApply(m);return;}
+  if(m.type==='bchap'){if(m.book===rb.book&&m.chapter===rb.chapter){rb.n=m.n;if(m.bibleId&&!rb.bid){rb.bid=m.bibleId;selTr.value=m.bibleId;}drawGrid();}return;}
+  if(m.type!=='rstate')return;
+  if(m.bibles&&selTr.options.length!==m.bibles.length){selTr.replaceChildren(...m.bibles.map(([id,a])=>h('option',{value:id},a)));if(!rb.bid){rb.bid=m.dbid;fillCh();}selTr.value=rb.bid;}
+  if(m.bible){const k=m.bible.book+'|'+m.bible.chapter+'|'+m.bible.bid;if(k!==rb.key){rb.key=k;rb.book=m.bible.book;rb.chapter=m.bible.chapter;rb.bid=m.bible.bid;fillCh();selTr.value=rb.bid;rb.n=-1;if(tab==='bib')q();}rb.live=m.bible.vs;if(rb.n>0)drawGrid();}else if(rb.live.length){rb.live=[];if(rb.n>0)drawGrid();}cur.textContent=(m.black?'[BLACK] ':m.clear?'[CLEARED] ':'')+(m.live||'Nothing live');nxt.textContent=m.next||'End of service';$('#rst').textContent='Connected';st.classList.add('ok');last=m;drawList();drawClk();};
  const tap=o=>()=>{send({type:'cmd',...o});if(navigator.vibrate)navigator.vibrate(15);};
  const drawList=()=>{const m=last;if(!m||!m.items)return;const rows=[];m.items.forEach(([id,title,ty],i)=>{const isSel=m.sel&&m.sel.id===id;rows.push(h('button',{class:'ri'+(m.liveItem===id?' live':'')+(isSel?' sel':''),onclick:tap({cmd:'select',itemId:id})},h('span',{class:'mut'},String(i+1)),h('span',{style:'flex:1'},title)));
    if(isSel)m.sel.slides.forEach(([l,t],k)=>rows.push(h('button',{class:'rs'+(m.liveItem===id&&m.liveIdx===k?' live':''),onclick:tap({cmd:'slide',itemId:id,idx:k})},h('b',null,l||('Slide '+(k+1))),h('small',null,t))));});lst.replaceChildren(...rows);};
  const drawClk=()=>{const c=last&&last.clk;if(!c||!c.is){clkEl.textContent='';return;}const f=x=>fmtT(Math.max(0,x)/1000);const it=Date.now()-c.is;clkEl.textContent='Item '+f(it)+(c.im?' / '+c.im+':00':'')+(c.ss?'  ·  Service '+f(Date.now()-c.ss)+(c.tm?' / '+c.tm+':00':''):'');clkEl.style.color=c.im&&it>c.im*60000?'#ff6b6b':'';};setInterval(drawClk,1000);
- CH&&(CH.onmessage=e=>on(e.data));relayHandler=on;startRelay();send({type:'rreq'});}
+ CH&&(CH.onmessage=e=>on(e.data));relayHandler=on;relayOpen=()=>send({type:'rreq'});startRelay();send({type:'rreq'});setInterval(()=>{if(!st.classList.contains('ok'))send({type:'rreq'});},3000);}
 
 /* ---------- stage display for the worship leader ---------- */
 function bootStage(){const de=document.documentElement;de.classList.add('sm');document.title='ZionPro stage';const root=$('#stage');root.classList.remove('hide');
@@ -1157,11 +1272,11 @@ async function aiJSON(prompt){const s=await sampleAI();if(!s)return null;try{ret
 
 /* ---------- operator state ---------- */
 const mkOut=()=>({follow:true,pos:null,live:null,black:false,clear:false});
-const OP={outs:{2:mkOut(),3:mkOut()},tgt:{1:true,2:true,3:true},outHb:{},tab:'songs',ready:null,live:null,black:false,clear:false,seq:0,lastHb:0,dispFs:false,songQ:'',songCat:'All',mediaQ:'',mediaFolder:'All',bib:{sel:new Set(),topic:null,last:null},gridItem:null,vs:null,locked:false,win:null,rsent:''};
+const OP={inbox:[],outs:{2:mkOut(),3:mkOut()},tgt:{1:true,2:true,3:true},outHb:{},tab:'songs',ready:null,live:null,black:false,clear:false,seq:0,lastHb:0,dispFs:false,songQ:'',songCat:'All',mediaQ:'',mediaFolder:'All',bib:{sel:new Set(),topic:null,last:null},gridItem:null,vs:null,locked:false,win:null,rsent:''};
 const sch=()=>S.schedules.find(x=>x.id===S.curSched)||S.schedules[0];
 const itemById=id=>sch().items.find(x=>x.id===id);
 const baseThemeOf=it=>S.themes.find(t=>t.id===(it&&it.themeId))||S.themes.find(t=>t.id===(typeof sch==='function'&&sch()||{}).themeId)||S.themes.find(t=>t.id===S.settings.themeId)||S.themes[0];
-const themeOf=it=>{const t=baseThemeOf(it);if(it&&it.bgUrl&&it.bgUrl.file)return{...t,bg:{type:'media',url:it.bgUrl.file,mediaType:(it.bgUrl.type||(/\.(jpe?g|png|webp|gif)$/i.test(it.bgUrl.file)?'image':'video')),thumb:it.bgUrl.thumb||'',c1:'#000',dim:it.bgDim??.3}};if(it&&it.bgMedia){const m=S.media.find(x=>x.id===it.bgMedia);if(m&&(m.type==='image'||m.type==='video'))return{...t,bg:{type:'media',mediaId:m.id,mediaType:m.type,thumb:m.thumb,c1:'#000',dim:it.bgDim??.3}};}return t;};
+const themeOf=it=>{const t=baseThemeOf(it);if(it&&it.bgUrl&&it.bgUrl.file)return{...t,bg:{type:'media',url:it.bgUrl.file,mediaType:(it.bgUrl.type||(/\.(jpe?g|png|webp|gif)$/i.test(it.bgUrl.file)?'image':'video')),thumb:it.bgUrl.thumb||'',c1:'#000',dim:it.bgDim??.3,op:it.bgOp??1,rate:it.bgRate??1}};if(it&&it.bgMedia){const m=S.media.find(x=>x.id===it.bgMedia);if(m&&(m.type==='image'||m.type==='video'))return{...t,bg:{type:'media',mediaId:m.id,mediaType:m.type,thumb:m.thumb,c1:'#000',dim:it.bgDim??.3,op:it.bgOp??1,rate:it.bgRate??1}};}return t;};
 const slidesOf=id=>{const it=itemById(id);return it?itemSlides(it):[];};
 function succ(p){if(!p)return null;const sl=slidesOf(p.itemId);if(p.idx+1<sl.length)return{itemId:p.itemId,idx:p.idx+1};if(!S.settings.across)return null;const its=sch().items;let i=its.findIndex(x=>x.id===p.itemId);for(i++;i<its.length;i++)if(slidesOf(its[i].id).length)return{itemId:its[i].id,idx:0};return null;}
 function pred(p){if(!p)return null;if(p.idx>0)return{itemId:p.itemId,idx:p.idx-1};if(!S.settings.across)return null;const its=sch().items;let i=its.findIndex(x=>x.id===p.itemId);for(i--;i>=0;i--){const n=slidesOf(its[i].id).length;if(n)return{itemId:its[i].id,idx:n-1};}return null;}
@@ -1171,13 +1286,23 @@ function pushStage(){if(!CH)return;const lv=OP.live;const np=lv?succ(lv):OP.read
  let live=null;if(lv){const it=itemById(lv.itemId);const n=slidesOf(lv.itemId).length;live={title:it?itemTitle(it):'',label:(lv.slide.label||'')+(lv.slide.part?' ('+lv.slide.part+')':''),pos:`${lv.idx+1}/${n||'?'}`,text:slidePlain(lv.slide),end:lv.slide.end||0,endText:lv.slide.endText||'',key:lv.slide.key||'',chords:S.settings.stageChords!==false&&lv.slide.chords?chordSheet(lv.slide.chords):''};}
  send({type:'stage',live,next:mk(np),notes:((lv&&itemById(lv.itemId))||{}).notes||'',black:OP.black,clear:OP.clear,clk:clockInfo()});}
 function push(){pushStage();const live=OP.live;const outs={};for(const n of[2,3]){const o=OP.outs[n];outs[n]={follow:o.follow,black:o.black,clear:o.clear,live:o.live?{...o.live,trans:S.settings.trans||undefined}:null};}
- send({type:'state',aspect:S.settings.aspect,live:live?{seq:live.seq,slide:live.slide,theme:live.theme,bgm:live.bgm||'',trans:S.settings.trans||undefined}:null,black:OP.black,clear:OP.clear,outs});pushRemote();pushFollowSoon();}
+ send({type:'state',aspect:S.settings.aspect,live:live?{seq:live.seq,slide:live.slide,theme:live.theme,bgm:live.bgm||'',trans:S.settings.trans||undefined}:null,black:OP.black,clear:OP.clear,outs,sub:OP.sub?{text:OP.sub.text,size:ICFG().size,pos:ICFG().pos}:null});pushRemote();pushFollowSoon();}
 function slideText(sl){return sl?(sl.title||sl.label||'')+(sl.kind==='text'&&sl.text?' – '+sl.text.split('\n')[0]:''):'';}
 let PRT=0;const pushRemoteSoon=()=>{clearTimeout(PRT);PRT=setTimeout(pushRemote,150);};
 function clockInfo(){const its=sch().items;const li=OP.live&&itemById(OP.live.itemId);return{is:OP.itemStart||0,ss:OP.svcStart||0,im:(li&&li.mins)||0,tm:its.reduce((a,x)=>a+(+x.mins||0),0)};}
+/* phone remote: open a chapter or jump to a verse, so the operator can follow the preacher */
+async function remoteBible(m){const bk=BOOKS.find(b=>b[0]===m.book);if(!bk)return;const bid=(m.bibleId&&BIBLES[m.bibleId])?m.bibleId:(S.settings.bibleId in BIBLES?S.settings.bibleId:'kjv');
+ const ch=clamp(parseInt(m.chapter)||1,1,bk[1]);await ensureBible(bid);
+ const need=chNeeds({type:'scripture',bibleId:bid,book:bk[0],chapter:ch,vs:[]});if(need){if(!(await fetchChapterOnline(bid,bk[0],ch)))CHTRIED.add(need.key);}
+ const all=allVerses(bid,bk[0],ch);send({type:'bchap',book:bk[0],chapter:ch,bibleId:bid,n:all.length?Math.max(...all):0});
+ if(m.verse==null)return;const v=parseInt(m.verse);if(!(v>0)||!all.length)return;
+ let it=sch().items.find(x=>x.rb&&x.bibleId===bid&&x.book===bk[0]&&x.chapter===ch);
+ if(!it){it={type:'scripture',rb:true,bibleId:bid,book:bk[0],chapter:ch,vs:all};const li=OP.live?sch().items.findIndex(x=>x.id===OP.live.itemId):-1;it.id=uid();insertItem(it,li>=0?li+1:undefined);queueChapters([it]);}
+ const sl=slidesOf(it.id);let idx=sl.findIndex(x=>x.verses&&x.verses.some(y=>+y[0]===v));if(idx<0)idx=0;OP.ready={itemId:it.id,idx};presentSlide(it.id,idx);}
 function pushRemote(){if(!CH&&!relayPost)return;const lv=OP.live?slideText(OP.live.slide):'';const nx=OP.ready?slideText(slidesOf(OP.ready.itemId)[OP.ready.idx]):'';
  const its=sch().items;const sid=OP.ready&&OP.ready.itemId;const sl=sid?slidesOf(sid):[];
- send({type:'rstate',live:lv,next:nx,black:OP.black,clear:OP.clear,items:its.map(x=>[x.id,itemTitle(x),x.type]),liveItem:OP.live?OP.live.itemId:'',liveIdx:OP.live?OP.live.idx:-1,sel:sid?{id:sid,idx:OP.ready.idx,slides:sl.slice(0,80).map(x=>[(x.label||'')+(x.part?' ('+x.part+')':''),slidePlain(x).replace(/\s+/g,' ').slice(0,70)])}:null,clk:clockInfo()});}
+ const lsl=OP.live&&OP.live.slide,lit=OP.live&&itemById(OP.live.itemId);
+ send({type:'rstate',bible:lit&&lit.type==='scripture'?{book:lit.book,chapter:lit.chapter,bid:lit.bibleId,vs:((lsl&&lsl.verses)||[]).map(x=>+x[0])}:null,bibles:S.bibles.map(b=>[b.id,b.abbr]),dbid:S.settings.bibleId,live:lv,next:nx,black:OP.black,clear:OP.clear,items:its.map(x=>[x.id,itemTitle(x),x.type]),liveItem:OP.live?OP.live.itemId:'',liveIdx:OP.live?OP.live.idx:-1,sel:sid?{id:sid,idx:OP.ready.idx,slides:sl.slice(0,80).map(x=>[(x.label||'')+(x.part?' ('+x.part+')':''),slidePlain(x).replace(/\s+/g,' ').slice(0,70)])}:null,clk:clockInfo()});}
 const nScr=()=>clamp(S.settings.screens||1,1,3);
 const targets=()=>{const n=nScr();if(n===1)return[1];const t=[1,2,3].filter(k=>k<=n&&OP.tgt[k]);return t.length?t:[1];};
 function anchorPos(){const t=targets();if(t.includes(1))return OP.live?{itemId:OP.live.itemId,idx:OP.live.idx}:null;const o=OP.outs[t[0]];return o&&o.pos||null;}
@@ -1233,9 +1358,9 @@ if(!$('#mirrorbar')){document.body.append(h('div',{id:'mirrorbar',style:'positio
   mk('View',()=>[{label:'Dark theme',fn:()=>setUI('dark')},{label:'Light theme',fn:()=>setUI('light')},{label:'Follow system theme',fn:()=>setUI('system')},'-',{label:'Operator full screen',fn:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}]),
   mk('Library',()=>[{label:'New song…',fn:()=>songEditor()},{label:'New custom slide…',fn:()=>designer()},{label:'Bible translations…',fn:bibleManager},{label:'CCLI usage report…',fn:usageDialog},'-',{label:'Find lyrics online…',fn:lyricsDialog},{label:'Import songs…',fn:importSongs},{label:'Import media…',fn:()=>importMediaFiles()},{label:'Import PowerPoint (.pptx)…',fn:async()=>{const f=(await pickFile('.pptx'))[0];if(f)pptxDialog(f);}},{label:'Import PDF…',fn:async()=>{const f=(await pickFile('.pdf,application/pdf'))[0];if(f)pdfImportDialog(f);}},{label:'Restore from backup…',fn:restoreBackup},'-',{label:'Export songs…',fn:exportSongs},{label:'Export slides as PDF…',fn:pdfExportDialog},{label:'Backup everything…',fn:backupDialog}]),
   ...(STREAM_ENABLED?[mk('Stream',()=>[{label:'Go live to YouTube, Facebook…',fn:streamDialog},{label:'Add camera or capture card to schedule…',fn:addCameraDialog},...(DESK?[]:['-',{label:'Helper setup…',fn:streamHelp}])])]:[]),
-  mk('Settings',()=>[{label:'Presentation settings…',fn:settingsDialog},{label:'Slide templates…',fn:templateGallery},{label:'Themes…',fn:themeManager},{label:'Presentation display…',fn:displayDialog},...(DESK?[]:[{label:'Install ZionPro as an app…',fn:installApp}]),{label:'Cloud sync (shared folder)…',fn:syncDialog},{label:'Remote control…',fn:remoteDialog},{label:'Follow-along on phones…',fn:followDialog},{label:'Livestream text overlay…',fn:overlayDialog},{label:'Restart the service clock',fn:()=>{OP.svcStart=OP.live?Date.now():0;OP.itemStart=OP.live?Date.now():0;push();toast('Service clock restarted');}}]),
+  mk('Settings',()=>[{label:'Presentation settings…',fn:settingsDialog},{label:'Slide templates…',fn:templateGallery},{label:'Themes…',fn:themeManager},{label:'Presentation display…',fn:displayDialog},...(DESK?[]:[{label:'Install ZionPro as an app…',fn:installApp}]),{label:'Cloud sync (shared folder)…',fn:syncDialog},{label:'Remote control…',fn:remoteDialog},{label:'Follow-along on phones…',fn:followDialog},{label:'Interpreter subtitles…',fn:interpDialog},{label:'Prayer requests and questions…',fn:inboxDialog},{label:'Livestream text overlay…',fn:overlayDialog},{label:'Restart the service clock',fn:()=>{OP.svcStart=OP.live?Date.now():0;OP.itemStart=OP.live?Date.now():0;push();toast('Service clock restarted');}}]),
   mk('Help',()=>[{label:'Keyboard shortcuts',kbd:'?',fn:helpDialog},{label:'Getting started',fn:guideDialog},'-',{label:'Check for updates…',fn:()=>DESK&&DESK.checkUpdates?DESK.checkUpdates():webCheckUpdate()},{label:'About ZionPro · version '+(DESK?(window._dv||APP_VER):APP_VER),fn:()=>toast('ZionPro version '+(DESK?(window._dv||APP_VER):APP_VER))}]),
-  h('div',{class:'search'},ico('search'),inp,res),h('span',{class:'pill',id:'psave',title:'Everything you change is saved automatically on this computer'},h('span',{class:'dot'}),h('span',null,'Autosave on')),h('span',{class:'pill',id:'pdisp'},h('span',{class:'dot'}),h('span',null,'No display')),h('span',{class:'pill',id:'plive'},h('span',{class:'dot'}),h('span',null,'Standby')),h('span',{class:'pill hide',id:'pstream',style:'cursor:pointer',title:'Open the live stream window',onclick:streamDialog},h('span',{class:'dot'}),h('span',null,'Streaming')));}
+  h('div',{class:'search'},ico('search'),inp,res),h('span',{class:'pill',id:'psave',title:'Everything you change is saved automatically on this computer'},h('span',{class:'dot'}),h('span',null,'Autosave on')),h('span',{class:'pill',id:'pdisp'},h('span',{class:'dot'}),h('span',null,'No display')),h('span',{class:'pill',id:'plive'},h('span',{class:'dot'}),h('span',null,'Standby')),h('span',{class:'pill hide',id:'psub',style:'cursor:pointer',title:'A subtitle is on the screen. Click to remove it.',onclick:()=>setSub('')},h('span',{class:'dot live'}),h('span',null,'Subtitle')),h('span',{class:'pill hide',id:'pinbox',style:'cursor:pointer',title:'Prayer requests and questions from phones',onclick:inboxDialog},h('span',{class:'dot ok'}),h('span',null,'Requests 0')),h('span',{class:'pill hide',id:'pstream',style:'cursor:pointer',title:'Open the live stream window',onclick:streamDialog},h('span',{class:'dot'}),h('span',null,'Streaming')));}
  const connected=Date.now()-OP.lastHb<4500;const pd=$('#pdisp');pd.classList.toggle('ok',connected);pd.lastChild.textContent=connected?(OP.dispFs?'Display: full screen':'Display connected'):'No display';
  const ps=$('#psave');if(ps){const bad=flushSave.ok===false;ps.classList.toggle('ok',!bad);ps.classList.toggle('live',bad);ps.lastChild.textContent=bad?'Not saved! Use Library > Backup everything':flushSave.t?'Saved '+new Date(flushSave.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'Autosave on';}
  const pl=$('#plive');pl.classList.toggle('live',!!OP.live&&!OP.black);pl.lastChild.textContent=OP.black?'Black screen':OP.clear?'Cleared':OP.live?'LIVE':'Standby';}
@@ -1408,7 +1533,9 @@ function onMsg(m){if(m.n>1){if(m.type==='hello'){OP.outHb[m.n]=Date.now();push()
  else if(m.type==='media-req'){if(m._relay)relayUpload(m.id);else mediaBlob(m.id).then(b=>b&&send({type:'media',id:m.id,blob:b}));}
  else if(m.type==='vstate'){OP.vs=m;const sk=$('#vseek');if(sk&&document.activeElement!==sk&&m.d)sk.value=m.t/m.d*1000;const p=$('#vplay');if(p)p.replaceChildren(ico(m.paused?'play':'pause'));}
  else if(m.type==='dstat'){OP.locked=!!m.locked;updateMon();}
- else if(m.type==='rreq'){pushRemote();}else if(m.type==='shello'){pushStage();}else if(m.type==='sb'){OP.lastStage=Date.now();}
+ else if(m.type==='interp'){handleInterp(m);}else if(m.type==='submit'){addInbox(m);}
+ else if(m.type==='rreq'){pushRemote();push();}else if(m.type==='shello'){pushStage();}else if(m.type==='sb'){OP.lastStage=Date.now();}
+ else if(m.type==='cmd'&&m.cmd==='bible'){remoteBible(m);}
  else if(m.type==='cmd'&&m.cmd==='select'){if(itemById(m.itemId))selectItem(m.itemId);}
  else if(m.type==='cmd'&&m.cmd==='slide'){const sl=itemById(m.itemId)&&slidesOf(m.itemId);if(sl&&sl[+m.idx])presentSlide(m.itemId,+m.idx);}
  else if(m.type==='cmd'){({next,prev,golive:()=>goLive(),black:toggleBlack,clear:toggleClear,nitem:()=>jumpItem(1),pitem:()=>jumpItem(-1)})[m.cmd]?.();}}
@@ -1451,6 +1578,8 @@ async function makeThumb(file,type){try{if(type==='image'){const u=URL.createObj
 function bgDialog(itemId){const it=itemById(itemId||(OP.ready&&OP.ready.itemId));if(!it)return toast('Select an item in the schedule first.');
  const OKT=['song','scripture','text','sermon'];if(!OKT.includes(it.type))return toast('Backgrounds work on songs, scripture, text and sermon items.');
  let pick=it.bgUrl?'':(it.bgMedia||''),pickUrl=it.bgUrl||null;const dim=h('input',{type:'range',min:0,max:.85,step:.05,value:it.bgDim??.3});
+ const opR=h('input',{type:'range',min:.1,max:1,step:.05,value:it.bgOp??1}),rtR=h('input',{type:'range',min:.25,max:2,step:.05,value:it.bgRate??1});
+ const opT=h('b',null,''),rtT=h('b',null,'');const ro=()=>{opT.textContent=Math.round(opR.value*100)+'%';const r=+rtR.value;rtT.textContent=Math.abs(r-1)<.03?'Normal speed':r.toFixed(2).replace(/0$/,'')+'× '+(r<1?'(slower)':'(faster)');};opR.oninput=rtR.oninput=ro;ro();
  const grid=h('div',{class:'mgrid',style:'grid-template-columns:repeat(4,1fr);max-height:250px;overflow:auto;flex:none;align-content:start'});const sgrid=h('div',{class:'mgrid',style:'grid-template-columns:repeat(4,1fr);max-height:250px;overflow:auto;flex:none;align-content:start'});const pgrid=h('div',{class:'mgrid',style:'grid-template-columns:repeat(4,1fr);max-height:250px;overflow:auto;flex:none;align-content:start'});const phead=h('b',{style:'margin-top:10px;display:block'},'Church pictures (from the server)');const vhead=h('b',null,'Church videos (from the server)');const shead=h('div',{class:'hint'},'Looking for the church backgrounds on the server…');let srv=[];
  const out=on=>'outline:'+(on?'2px solid var(--acc)':'1px solid var(--line)');
  const draw=()=>{const ms=S.media.filter(x=>x.type!=='audio');grid.replaceChildren(h('div',{class:'card',style:'cursor:pointer;padding:18px 8px;text-align:center;'+out(!pick&&!pickUrl),onclick:()=>{pick='';pickUrl=null;draw();}},'No background (use the theme)'),...ms.map(x=>h('div',{class:'card',style:'cursor:pointer;'+out(pick===x.id),onclick:()=>{pick=x.id;pickUrl=null;draw();}},x.thumb?h('img',{src:x.thumb,style:'width:100%;display:block;aspect-ratio:16/9;object-fit:cover'}):h('div',{style:'aspect-ratio:16/9;background:#222'}),h('div',{class:'cap'},h('span',null,(x.type==='video'?'▶ ':'')+x.name)))));
@@ -1462,9 +1591,11 @@ function bgDialog(itemId){const it=itemById(itemId||(OP.ready&&OP.ready.itemId))
  const imp=h('button',{class:'btn',onclick:async()=>{const r=await importMediaFiles();if(r&&r.length){const v=r.find(x=>x&&x.type!=='audio');if(v&&v.id){pick=v.id;pickUrl=null;}}draw();}},ico('upload'),'Add a picture or video from this computer…');
  const all=h('input',{type:'checkbox'});
  const m=modal({title:'Background for "'+itemTitle(it)+'"',cls:'wide',body:[h('p',{class:'hint'},'Pick a picture or video. Videos play on a loop behind the words. You can also drag any picture or video from the Media tab onto the slides.'),
-   shead,vhead,sgrid,phead,pgrid,h('b',{style:'margin-top:10px;display:block'},'Your own pictures and videos'),imp,grid,lab('Darken the background so words stay easy to read',dim),
+   h('div',{class:'bgctl',style:'display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px'},lab('Darken (words easier to read)',dim),
+    lab('Strength of picture / video',h('div',{class:'row',style:'gap:8px'},opR,opT)),lab('Video speed',h('div',{class:'row',style:'gap:8px'},rtR,rtT))),
+   shead,vhead,sgrid,phead,pgrid,h('b',{style:'margin-top:10px;display:block'},'Your own pictures and videos'),imp,grid,
    h('label',{class:'row',style:'gap:8px;margin-top:8px'},all,h('span',null,'Use this background for every song, scripture, text and sermon item in this schedule'))],
-  actions:[h('button',{class:'btn',onclick:()=>m.close()},'Cancel'),h('button',{class:'btn pri',onclick:()=>{const targets=all.checked?sch().items.filter(x=>OKT.includes(x.type)):[it];targets.forEach(t=>{delete t.bgMedia;delete t.bgUrl;if(pickUrl)t.bgUrl={...pickUrl};else if(pick)t.bgMedia=pick;t.bgDim=+dim.value;});save();refresh({grid:true});refreshLive();m.close();toast(pick||pickUrl?(targets.length>1?'Background set for '+targets.length+' items.':'Background set.'):'Background removed.');}},'Apply')]});}
+  actions:[h('button',{class:'btn',onclick:()=>m.close()},'Cancel'),h('button',{class:'btn pri',onclick:()=>{const targets=all.checked?sch().items.filter(x=>OKT.includes(x.type)):[it];targets.forEach(t=>{delete t.bgMedia;delete t.bgUrl;if(pickUrl)t.bgUrl={...pickUrl};else if(pick)t.bgMedia=pick;t.bgDim=+dim.value;t.bgOp=+opR.value;t.bgRate=+rtR.value;});save();refresh({grid:true});refreshLive();m.close();toast(pick||pickUrl?(targets.length>1?'Background set for '+targets.length+' items.':'Background set.'):'Background removed.');}},'Apply')]});}
 async function importMediaFiles(files,folder){files=files||await pickFile('image/*,video/*,audio/*,.mp4,.mov,.avi,.mkv,.webm,.mp3,.wav,.m4a',true);if(!files.length)return[];const out=[];toast('Importing '+files.length+' file(s)…');
  for(const f of files){const ext=(f.name.split('.').pop()||'').toLowerCase();const type=f.type.startsWith('image/')||/^(jpe?g|png|gif|webp|bmp|svg)$/.test(ext)?'image':f.type.startsWith('video/')||/^(mp4|mov|avi|mkv|webm|m4v)$/.test(ext)?'video':f.type.startsWith('audio/')||/^(mp3|wav|m4a|ogg|aac|flac)$/.test(ext)?'audio':null;if(!type){toast('Skipped '+f.name+' (unsupported type)');continue;}
   const id=uid();if(!await kvSet('m:'+id,f))toast('Browser storage is unavailable, so '+f.name+' is kept for this session only.');
@@ -1553,6 +1684,7 @@ function themeManager(){let cur=S.themes.find(t=>t.id===S.settings.themeId)||S.t
    bg.type==='css'?lab('Style (CSS background)',h('input',{class:'field',value:bg.css||'',oninput:e=>{bg.css=e.target.value;touch();}})):bg.type==='media'?lab('Media',sel(mediaOpts.length?mediaOpts.map(x=>[x.id,x.name+' ('+x.type+')']):[['','No images or videos imported yet']],bg.mediaId,{onchange:e=>{const x=S.media.find(y=>y.id===e.target.value);if(x){bg.mediaId=x.id;bg.mediaType=x.type;bg.thumb=x.thumb;touch();}}})):col('c1','Colour 1',bg),
    bg.type==='gradient'?col('c2','Colour 2',bg):h('span'),bg.type==='gradient'?lab('Angle',h('input',{class:'field',type:'number',min:0,max:360,value:bg.angle??160,oninput:e=>{bg.angle=+e.target.value;touch();}})):h('span'),
    lab('Darken background',h('input',{type:'range',min:0,max:.85,step:.05,value:bg.dim||0,oninput:e=>{bg.dim=+e.target.value;touch();}})),h('span'),
+   ...(bg.type==='media'?[lab('Picture / video strength',h('input',{type:'range',min:.1,max:1,step:.05,value:bg.op??1,oninput:e=>{bg.op=+e.target.value;touch();}})),lab('Video speed',h('input',{type:'range',min:.25,max:2,step:.05,value:bg.rate??1,oninput:e=>{bg.rate=+e.target.value;touch();}}))]:[]),
    lab('Font',sel(fontNames,cur.font,{onchange:e=>{cur.font=e.target.value;touch();}})),num('size','Text size',30,200),
    col('color','Text colour'),lab('Weight',sel([['400','Regular'],['500','Medium'],['600','Semibold'],['700','Bold'],['800','Extra bold'],['900','Black / heaviest']],String(cur.weight),{onchange:e=>{cur.weight=e.target.value;touch();}})),
    lab('Align',sel([['left','Left'],['center','Centre'],['right','Right']],cur.align,{onchange:e=>{cur.align=e.target.value;touch();}})),lab('Vertical position',sel([['top','Top'],['middle','Middle'],['bottom','Bottom']],cur.valign,{onchange:e=>{cur.valign=e.target.value;touch();}})),
@@ -2089,8 +2221,8 @@ if(!S.settings.vps1){S.settings.vps1=1;S.settings.versesPerSlide=1;}const td=tod
  setTimeout(()=>{const lb=S.settings.lastBackup||0;if(Date.now()-lb>14*864e5&&S.songs.length)toast('Tip: Library > Backup everything. No backup in the last two weeks.',6000);},4000);
  addEventListener('dragover',e=>{if(e.dataTransfer&&e.dataTransfer.types.includes('Files'))e.preventDefault();});
  try{if(!localStorage.getItem('zionpro.seen')){localStorage.setItem('zionpro.seen','1');setTimeout(guideDialog,400);}}catch{}}}
-(async function(){if(IS_FOLLOW){return bootFollow();}if(IS_DISPLAY){return bootDisplay();}if(IS_STAGE){return bootStage();}if(IS_OVL){return bootOverlay();}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch{}S=await loadState();await loadBibles();await syncBundled();if(IS_REMOTE){return bootRemote();}
- const need=new Set([S.settings.bibleId]);S.schedules.forEach(sc=>sc.items.forEach(i=>i.bibleId&&need.add(i.bibleId)));await Promise.all([...need].map(ensureBible));initOperator();setTimeout(()=>{try{queueChapters(sch().items);}catch{}},1500);setTimeout(pushFollowSoon,1800);setInterval(()=>{FOLLOWLAST='';pushFollowSoon();},30000);})();
+(async function(){if(IS_FOLLOW){return bootFollow();}if(IS_INTERP){return bootInterpreter();}if(IS_DISPLAY){return bootDisplay();}if(IS_STAGE){return bootStage();}if(IS_OVL){return bootOverlay();}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch{}S=await loadState();await loadBibles();await syncBundled();if(IS_REMOTE){return bootRemote();}
+ const need=new Set([S.settings.bibleId]);S.schedules.forEach(sc=>sc.items.forEach(i=>i.bibleId&&need.add(i.bibleId)));await Promise.all([...need].map(ensureBible));initOperator();setTimeout(()=>{try{queueChapters(sch().items);}catch{}},1500);setTimeout(pushFollowSoon,1800);setTimeout(inboxSync,2200);setTimeout(()=>send({type:'substat',on:!!ICFG().on}),2200);setInterval(()=>{FOLLOWLAST='';pushFollowSoon();},30000);})();
 
 </script>
 <script>if('serviceWorker'in navigator&&!window.zionDesktop&&/^https?:/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script></body></html>
