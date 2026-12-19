@@ -375,7 +375,7 @@ const fold=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const IC={music:'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01',layout:'M3 3h18v18H3zM3 9h18M9 21V9',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',play:'M6 4l14 8-14 8z',pause:'M7 4v16M17 4v16',prev:'M19 5v14L8 12zM5 5v14',next:'M5 5v14l11-7zM19 5v14',x:'M18 6L6 18M6 6l12 12',plus:'M12 5v14M5 12h14',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',search:'M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zM21 21l-4.3-4.3',timer:'M12 8v5l3 2M12 22a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 2h6',star:'M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z',monitor:'M3 4h18v12H3zM8 20h8M12 16v4',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',download:'M12 3v12m0 0l-4-4m4 4l4-4M4 21h16',upload:'M12 15V3m0 0L8 7m4-4l4 4M4 21h16',copy:'M9 9h11v11H9zM5 15V5h10',sparkle:'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',type:'M4 7V4h16v3M9 20h6M12 4v16',square:'M4 4h16v16H4z',eyeoff:'M3 3l18 18M10.6 6.1A9 9 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3.2 3.7M6.6 6.6C4 8.3 3 12 3 12s4 6 9 6a9 9 0 0 0 4-1',phone:'M7 2h10v20H7zM11 18h2',text:'M4 6h16M4 12h16M4 18h10',folder:'M3 6h6l2 2h10v11H3z',vol:'M4 9v6h4l5 4V5L8 9zM17 8a5 5 0 0 1 0 8',chev:'M6 9l6 6 6-6',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4'};
 const ico=(n,fill)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','i');s.setAttribute('viewBox','0 0 24 24');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',IC[n]||'');if(fill)p.setAttribute('fill','currentColor');s.append(p);return s;};
 function toast(msg,ms=2600){$$('.toast').forEach(t=>t.remove());const t=h('div',{class:'toast',role:'status'},msg);document.body.append(t);setTimeout(()=>t.remove(),ms);}
-const APP_VER='1.9.0';
+const APP_VER='1.9.1';
 function webCheckUpdate(){if(!('serviceWorker'in navigator)||!/^https?:/.test(location.protocol))return toast('Updates are applied when you reload this page.');navigator.serviceWorker.getRegistration().then(async r=>{if(!r)return toast('Reload this page to get the newest version.');toast('Checking for updates…');try{await r.update();}catch{return toast('Could not check. Check the internet connection and try again.');}
  const w=r.installing||r.waiting;if(!w)return toast('You have the latest version ('+APP_VER+').');toast('Update found. Reloading…');const go=()=>setTimeout(()=>location.reload(),900);if(w.state==='activated')go();else w.addEventListener('statechange',()=>{if(w.state==='activated')go();});setTimeout(go,6000);}).catch(()=>toast('Could not check for updates.'));}
 const DESK=window.zionDesktop||null;if(DESK&&DESK.appVersion)DESK.appVersion().then(v=>{window._dv=v;}).catch(()=>{});
@@ -604,7 +604,7 @@ function spokenRef(str){let t=' '+String(str||'').toLowerCase().replace(/[.,;!?]
  t=spokenNums(t).replace(/\b(\d+)\s+(?:to|through|thru|till|until|-)\s+(\d+)\b/g,'$1 - $2').replace(/\s*:\s*/g,' : ').replace(/\s+/g,' ').trim();
  t=t.replace(/\bsong of songs\b/,'song of solomon').replace(/\brevelations\b/,'revelation').replace(/\bpsalms\b/,'psalm');
  t=t.replace(/^((?:[123] )?(?:jude|obadiah|philemon|john))\s*:\s*(\d+)/,(x,bk,n)=>/john/.test(bk)&&!/^[23] /.test(bk)?x:bk+' 1 : '+n);
- const m=t.match(/^((?:[123] )?[a-z][a-z ]*?)\s+(\d+)(?:\s*:?\s*(\d+)(?:\s*-\s*(\d+))?)?$/);if(!m)return null;
+ const m=t.match(/^((?:[123] )?[a-z][a-z ]*?)\s+(\d+)(?:\s*:?\s*(\d+)(?:\s*-\s*(\d+))?)?(?:\s+(\d+))?$/);if(!m)return null;if(m[5]&&!m[4])m[4]=m[5];else if(m[5])return null;
  const book=findBook(m[1]);if(!book)return null;let ch=+m[2],v=m[3]?+m[3]:null,v2=m[4]?+m[4]:null;
  const bk=BOOKS.find(b=>b[0]===book);if(bk&&bk[1]===1&&v==null){v=ch;ch=1;}
  if(!bk||ch<1||ch>bk[1])return null;
@@ -1306,8 +1306,8 @@ function bootRemote(){document.documentElement.classList.add('rm');document.titl
  const bcmd=o=>send({type:'cmd',cmd:'bible',book:rb.book,chapter:rb.chapter,bibleId:rb.bid||'',...o});
  const drawGrid=()=>{if(rb.n<0){grid.replaceChildren(h('div',{class:'mut',style:'grid-column:1/-1'},'Loading verses…'));return;}if(!rb.n){grid.replaceChildren(h('div',{class:'mut',style:'grid-column:1/-1'},'This chapter is not on the computer yet. It downloads when the computer is online, or add this Bible under Library > Bible translations.'));return;}grid.replaceChildren(...Array.from({length:rb.n},(_,i)=>h('button',{class:'rv'+(rb.live.includes(i+1)?' on':''),onclick:()=>{bcmd({verse:i+1});if(navigator.vibrate)navigator.vibrate(15);}},String(i+1))));};
  const q=()=>{rb.n=-1;drawGrid();bcmd({});};
- const bsRes=h('div',{class:'rl'}),bsNote=h('div',{class:'mut',style:'min-height:1.2em'}),rdyEl=h('div',{class:'panel rready',hidden:true});let bsq='',autoT=0;
- const readyRef=p=>{rb.book=p.book;rb.chapter=p.chapter;fillCh();rb.n=-1;drawGrid();bcmd({ready:true,verse:p.vs&&p.vs.length?p.vs[0]:1});};
+ const bsRes=h('div',{class:'rl'}),bsNote=h('div',{class:'mut',style:'min-height:1.2em'}),rdyEl=h('div',{class:'panel rready',hidden:true});let bsq='',autoT=0,pendV=0;
+ const readyRef=p=>{rb.book=p.book;rb.chapter=p.chapter;fillCh();rb.n=-1;drawGrid();pendV=p.vs&&p.vs.length?p.vs[0]:1;bcmd({ready:true,verse:pendV});};
  const goRef=()=>{clearTimeout(autoT);const raw=inRef.value.trim();if(!raw)return;const p=spokenRef(raw);bsRes.replaceChildren();
   if(p){bsNote.textContent='';readyRef(p);inRef.blur();return;}
   if(raw.length<6){inRef.classList.add('bad');setTimeout(()=>inRef.classList.remove('bad'),1500);bsNote.textContent='Say a book, chapter and verse (John 3:16), or a few words of the verse.';return;}
@@ -1352,7 +1352,7 @@ function bootRemote(){document.documentElement.classList.add('rm');document.titl
  const on=m=>{if(m.type==='state'){pvApply(m);return;}
   if(m.type==='bsres'){drawBs(m);return;}
   if(m.type==='songres'){if(m.q===sq)drawSongs(m.items);return;}
-  if(m.type==='bchap'){if(m.book===rb.book&&m.chapter===rb.chapter){rb.n=m.n;if(m.bibleId&&!rb.bid){rb.bid=m.bibleId;selTr.value=m.bibleId;}drawGrid();}return;}
+  if(m.type==='bchap'){if(m.book===rb.book&&m.chapter===rb.chapter){rb.n=m.n;if(pendV&&m.n>0&&pendV>m.n)bsNote.textContent=m.book+' '+m.chapter+' has only '+m.n+' verses, so verse '+pendV+' does not exist. Say it again.';else if(pendV)bsNote.textContent='';pendV=0;if(m.bibleId&&!rb.bid){rb.bid=m.bibleId;selTr.value=m.bibleId;}drawGrid();}return;}
   if(m.type!=='rstate')return;drawRdy(m);
   if(m.bibles&&selTr.options.length!==m.bibles.length){selTr.replaceChildren(...m.bibles.map(([id,a])=>h('option',{value:id},a)));if(!rb.bid){rb.bid=m.dbid;fillCh();}selTr.value=rb.bid;}
   if(m.bible){const k=m.bible.book+'|'+m.bible.chapter+'|'+m.bible.bid;if(k!==rb.key){rb.key=k;rb.book=m.bible.book;rb.chapter=m.bible.chapter;rb.bid=m.bible.bid;fillCh();selTr.value=rb.bid;rb.n=-1;if(tab==='bib')q();}rb.live=m.bible.vs;if(rb.n>0)drawGrid();}else if(rb.live.length){rb.live=[];if(rb.n>0)drawGrid();}cur.textContent=(m.black?'[BLACK] ':m.clear?'[CLEARED] ':'')+(m.live||'Nothing live');nxt.textContent=m.next||'End of service';$('#rst').textContent='Connected';st.classList.add('ok');last=m;drawList();drawClk();drawChips();
@@ -1442,7 +1442,7 @@ async function remoteBible(m){const bk=BOOKS.find(b=>b[0]===m.book);if(!bk)retur
  const ch=clamp(parseInt(m.chapter)||1,1,bk[1]);await ensureBible(bid);
  const need=chNeeds({type:'scripture',bibleId:bid,book:bk[0],chapter:ch,vs:[]});if(need){if(!(await fetchChapterOnline(bid,bk[0],ch)))CHTRIED.add(need.key);}
  const all=allVerses(bid,bk[0],ch);send({type:'bchap',book:bk[0],chapter:ch,bibleId:bid,n:all.length?Math.max(...all):0});
- if(m.verse==null)return;const v=parseInt(m.verse);if(!(v>0)||!all.length)return;
+ if(m.verse==null)return;const v=parseInt(m.verse);if(!(v>0)||!all.length||!all.includes(v))return;
  let it=sch().items.find(x=>x.rb&&x.bibleId===bid&&x.book===bk[0]&&x.chapter===ch);
  if(!it){it={type:'scripture',rb:true,bibleId:bid,book:bk[0],chapter:ch,vs:all};const li=OP.live?sch().items.findIndex(x=>x.id===OP.live.itemId):-1;it.id=uid();insertItem(it,li>=0?li+1:undefined);queueChapters([it]);}
  const sl=slidesOf(it.id);let idx=sl.findIndex(x=>x.verses&&x.verses.some(y=>+y[0]===v));if(idx<0)idx=0;OP.ready={itemId:it.id,idx};
