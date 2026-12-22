@@ -11,47 +11,7 @@ const STATIC=/^\/(manifest\.webmanifest|icons\/[\w.-]+|bibles\/[\w.-]+|fonts\/[\
 const isLocal=a=>a==='127.0.0.1'||a==='::1'||a==='::ffff:127.0.0.1';
 
 /* backup vault: keeps one remote backup per app code, so another computer can restore it */
-/* ---- ZionPro cloud backup (Backblaze B2, S3-compatible) ---- */
-const _zc=require('crypto'),_zhttps=require('https');
-function zsha(b){return _zc.createHash('sha256').update(b).digest('hex');}
-function zhmac(k,d){return _zc.createHmac('sha256',k).update(d).digest();}
-function zsign(o){const ds=o.amzdate.slice(0,8),hd={...o.headers,host:o.host,'x-amz-date':o.amzdate,'x-amz-content-sha256':o.payloadHash},lc={};
- for(const k in hd)lc[k.toLowerCase()]=String(hd[k]).trim();
- const names=Object.keys(lc).sort(),ch=names.map(n=>n+':'+lc[n]+'\n').join(''),sh=names.join(';');
- const cr=[o.method,o.path,o.query||'',ch,sh,o.payloadHash].join('\n'),scope=ds+'/'+o.region+'/s3/aws4_request';
- const sts=['AWS4-HMAC-SHA256',o.amzdate,scope,zsha(cr)].join('\n');
- let k=zhmac('AWS4'+o.key,ds);k=zhmac(k,o.region);k=zhmac(k,'s3');k=zhmac(k,'aws4_request');
- const sig=_zc.createHmac('sha256',k).update(sts).digest('hex');
- return{sig,headers:{...lc,authorization:'AWS4-HMAC-SHA256 Credential='+o.keyId+'/'+scope+', SignedHeaders='+sh+', Signature='+sig}};}
-function zs3(cfg,method,key,o){o=o||{};return new Promise((ok,bad)=>{
- const host=cfg.endpoint,m=/^s3\.([a-z0-9-]+)\.backblazeb2\.com$/.exec(host);if(!m)return bad(new Error('endpoint'));
- const p='/'+cfg.bucket+(key?'/'+key:''),amz=new Date().toISOString().replace(/[:-]|\.\d{3}/g,''),ph=o.hash||zsha(o.buf||'');
- const hdr={};if(o.size!=null)hdr['content-length']=o.size;
- const s=zsign({method,host,path:p,query:'',headers:hdr,payloadHash:ph,amzdate:amz,region:m[1],keyId:cfg.keyId,key:cfg.key});
- const rq=_zhttps.request({host,method,path:p,headers:s.headers,timeout:120000},ok);
- rq.on('error',bad);rq.on('timeout',()=>rq.destroy(new Error('timeout')));
- if(o.file)fs.createReadStream(o.file).pipe(rq);else rq.end(o.buf);});}
-function cloudHandle(req,res,u){if(!u.pathname.startsWith('/cloud/'))return false;
- const J=(c,o)=>{res.writeHead(c,{'content-type':'application/json'});res.end(JSON.stringify(o));};
- let cfg;try{cfg=JSON.parse(Buffer.from(String(req.headers['x-zp-cfg']||''),'base64').toString());
-  if(!/^s3\.[a-z0-9-]+\.backblazeb2\.com$/.test(cfg.endpoint)||!/^[A-Za-z0-9._-]{3,63}$/.test(cfg.bucket)||!/^[\w-]{4,80}$/.test(cfg.keyId)||!/^[\x21-\x7e]{8,100}$/.test(cfg.key))throw 0;}catch{J(400,{error:'Cloud settings are missing or not valid.'});return true;}
- const code=u.searchParams.get('code')||'',act=u.pathname.slice(7);
- const fail=async(rs)=>{let t='';for await(const c of rs)t+=c;const st=rs.statusCode;
-  J(st===403||st===401?403:st===404?404:502,{error:st===403||st===401?'Backblaze refused the keys. Check the key ID, application key and bucket name.':st===404?'Not found (check the bucket name and the code).':'Backblaze error '+st,detail:t.slice(0,200)});};
- const net=e=>J(502,{error:'Could not reach Backblaze. Check the internet connection and the endpoint.',detail:String(e.message||e)});
- if(act==='test'&&req.method==='POST'){zs3(cfg,'PUT','zionpro-test.txt',{buf:Buffer.from('ok'),size:2}).then(async rs=>{if(rs.statusCode<300){rs.resume();J(200,{ok:true});}else fail(rs);}).catch(net);return true;}
- if(!/^ZP-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)){J(400,{error:'Bad backup code.'});return true;}
- const key='zionpro-'+code+'.zpb';
- if(act==='info'){zs3(cfg,'HEAD',key).then(async rs=>{rs.resume();if(rs.statusCode===404)return J(200,{exists:false});if(rs.statusCode>=300)return J(rs.statusCode===403?403:502,{error:rs.statusCode===403?'Backblaze refused the keys. Check the key ID, application key and bucket name.':'Backblaze error '+rs.statusCode});
-   J(200,{exists:true,size:+rs.headers['content-length']||0,date:Date.parse(rs.headers['last-modified'])||Date.now()});}).catch(net);return true;}
- if(act==='get'){zs3(cfg,'GET',key).then(rs=>{if(rs.statusCode>=300)return fail(rs);res.writeHead(200,{'content-type':'application/octet-stream','content-length':rs.headers['content-length']});rs.pipe(res);}).catch(net);return true;}
- if(act==='put'&&req.method==='POST'){const tmp=path.join(os.tmpdir(),'zpc-'+_zc.randomBytes(6).toString('hex')),h=_zc.createHash('sha256'),ws=fs.createWriteStream(tmp);let n=0,dead=false;
-  const clean=()=>fs.unlink(tmp,()=>{});
-  req.on('data',c=>{n+=c.length;if(n>1.5e9&&!dead){dead=true;req.destroy();ws.destroy();clean();return;}h.update(c);});req.pipe(ws);
-  req.on('error',()=>{dead=true;ws.destroy();clean();});
-  ws.on('finish',()=>{if(dead)return;zs3(cfg,'PUT',key,{file:tmp,size:n,hash:h.digest('hex')}).then(async rs=>{clean();if(rs.statusCode<300){rs.resume();J(200,{ok:true,size:n});}else fail(rs);}).catch(e=>{clean();net(e);});});return true;}
- J(404,{error:'unknown'});return true;}
-/* ---- end cloud backup ---- */
+
 const VROOT=process.env.ZP_VAULT||path.join(os.homedir(),'.zionpro-vault'),vrate=new Map();setInterval(()=>vrate.clear(),6e5).unref();
 function vaultHandle(req,res,u){if(!u.pathname.startsWith('/vault/'))return false;
  const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET,PUT,OPTIONS','access-control-allow-headers':'content-type'};
@@ -73,7 +33,7 @@ function startServer({dir,port,pin,mediaDir,host='0.0.0.0'}){
  const home=path.join(dir,'index.html');
  const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://x');
-  if(cloudHandle(req,res,u))return;if(vaultHandle(req,res,u))return;
+  if(vaultHandle(req,res,u))return;
   if(req.method==='GET'&&STATIC.test(u.pathname)){const f=path.join(dir,u.pathname);
    if(f.startsWith(dir+path.sep)&&fs.existsSync(f)&&fs.statSync(f).isFile()){return serveFile(req,res,f,{'cache-control':'no-cache'});}
    res.writeHead(404);return res.end();}
