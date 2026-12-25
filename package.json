@@ -1,7 +1,7 @@
 {
   "name": "zionpro",
   "productName": "ZionPro",
-  "version": "1.25.5",
+  "version": "1.26.0",
   "description": "Church presentation and worship service software",
   "main": "main.js",
   "author": "ZionPro",
