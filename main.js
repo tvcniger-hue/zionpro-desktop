@@ -68,11 +68,16 @@ app.whenReady().then(async()=>{
  session.defaultSession.setPermissionRequestHandler((wc,perm,cb)=>cb(ok.includes(perm)));session.defaultSession.setPermissionCheckHandler((wc,perm)=>ok.includes(perm));
  /* Going live picks the congregation display window by itself, so nobody is asked what to share (and the operator screen can never be streamed by mistake). */
  /* Going live picks the congregation display by itself, so nobody is asked what to share. Three ways are tried, from the best to the safest: the display window with computer sound, the display window without sound, then the whole monitor the display is on. */
- session.defaultSession.setDisplayMediaRequestHandler(async(req,cb)=>{try{let pick=null;
-   if(capMode==='screen'){const w=displays[1];if(!w||w.isDestroyed())return cb({});const b=w.getBounds(),d=screen.getDisplayNearestPoint({x:b.x+Math.floor(b.width/2),y:b.y+Math.floor(b.height/2)});
-    if(main&&!main.isDestroyed()){const md=screen.getDisplayNearestPoint({x:main.getBounds().x+20,y:main.getBounds().y+20});if(md.id===d.id)return cb({});}
-    const srcs=await desktopCapturer.getSources({types:['screen']});pick=srcs.find(x=>String(x.display_id)===String(d.id));}
-   else{const srcs=await desktopCapturer.getSources({types:['window']});pick=srcs.find(x=>/^ZionPro display( 1)?$/.test(x.name))||srcs.find(x=>/^ZionPro display/.test(x.name));}
+ async function capSrc(kind){const w=displays[1];if(!w||w.isDestroyed())return null;
+ if(kind==='screen'){const b=w.getBounds(),d=screen.getDisplayNearestPoint({x:b.x+Math.floor(b.width/2),y:b.y+Math.floor(b.height/2)});
+  if(main&&!main.isDestroyed()){const md=screen.getDisplayNearestPoint({x:main.getBounds().x+20,y:main.getBounds().y+20});if(md.id===d.id)return null;}
+  const srcs=await desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:1,height:1}});return srcs.find(x=>String(x.display_id)===String(d.id))||null;}
+ let id='';try{id=w.getMediaSourceId();}catch{}
+ const srcs=await desktopCapturer.getSources({types:['window'],thumbnailSize:{width:1,height:1}});
+ return srcs.find(x=>x.id===id)||srcs.find(x=>/^ZionPro display( 1)?$/.test(x.name))||srcs.find(x=>/^ZionPro display/.test(x.name))||null;}
+ipcMain.handle('zp:capSource',async(e,kind)=>{try{const p=await capSrc(kind==='screen'?'screen':'win');return p?p.id:'';}catch{return '';}});
+/* Going live picks the congregation display by itself, so nobody is asked what to share. The display window is found by its exact id (not by its title), then the monitor it sits on. */
+session.defaultSession.setDisplayMediaRequestHandler(async(req,cb)=>{try{const pick=await capSrc(capMode==='screen'?'screen':'win');
    if(!pick)return cb({});const r={video:pick};if(capMode==='winaudio'&&req.audioRequested&&process.platform==='win32')r.audio='loopback';cb(r);}catch{cb({});}});
  Menu.setApplicationMenu(Menu.buildFromTemplate([...(process.platform==='darwin'?[{role:'appMenu'}]:[]),{role:'editMenu'},{label:'View',submenu:[{role:'zoomIn'},{role:'zoomOut'},{role:'resetZoom'},{type:'separator'},{role:'togglefullscreen'}]},{role:'windowMenu'},{label:'Help',submenu:[{label:'Check for updates…',click:checkNow},{label:'ZionPro version '+app.getVersion(),enabled:false}]}]));
  setupUpdates();
