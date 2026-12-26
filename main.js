@@ -25,6 +25,7 @@ ipcMain.handle('zp:openDisplay',(e,o)=>{const n=[1,2,3].includes(o&&o.n)?o.n:1;c
  w.setMenuBarVisibility(false);w.loadURL(url);w.webContents.on('before-input-event',(ev,inp)=>{if(inp.type==='keyDown'&&inp.key==='Escape'&&w.isFullScreen()){/* keep the congregation screen locked on */ev.preventDefault();}});
  w.on('closed',()=>{if(displays[n]===w)delete displays[n];});displays[n]=w;return true;});
 ipcMain.handle('zp:closeDisplays',()=>{for(const k in displays){try{displays[k].destroy();}catch{}delete displays[k];}return true;});
+let capMode='win';ipcMain.handle('zp:capMode',(e,m)=>{capMode=['win','winaudio','screen'].includes(m)?m:'win';return true;});
 ipcMain.handle('zp:hasDisplay',()=>!!(displays[1]&&!displays[1].isDestroyed()));
 const backupDir=()=>path.join(app.getPath('documents'),'ZionPro Backups');
 ipcMain.handle('zp:writeBackup',(e,name,text)=>{try{if(typeof name!=='string'||!/^[\w.\-]+\.json$/.test(name)||typeof text!=='string')return{ok:false};const dir=backupDir();fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,name),text);
@@ -66,8 +67,13 @@ app.whenReady().then(async()=>{
  const ok=['media','mediaKeyboardAudio','fullscreen','window-management','display-capture','clipboard-sanitized-write','clipboard-read','notifications'];
  session.defaultSession.setPermissionRequestHandler((wc,perm,cb)=>cb(ok.includes(perm)));session.defaultSession.setPermissionCheckHandler((wc,perm)=>ok.includes(perm));
  /* Going live picks the congregation display window by itself, so nobody is asked what to share (and the operator screen can never be streamed by mistake). */
- session.defaultSession.setDisplayMediaRequestHandler(async(req,cb)=>{try{const srcs=await desktopCapturer.getSources({types:['window']});const pick=srcs.find(s=>/^ZionPro display$/.test(s.name));
-   if(!pick)return cb({});const r={video:pick};if(process.platform==='win32')r.audio='loopback';cb(r);}catch{cb({});}});
+ /* Going live picks the congregation display by itself, so nobody is asked what to share. Three ways are tried, from the best to the safest: the display window with computer sound, the display window without sound, then the whole monitor the display is on. */
+ session.defaultSession.setDisplayMediaRequestHandler(async(req,cb)=>{try{let pick=null;
+   if(capMode==='screen'){const w=displays[1];if(!w||w.isDestroyed())return cb({});const b=w.getBounds(),d=screen.getDisplayNearestPoint({x:b.x+Math.floor(b.width/2),y:b.y+Math.floor(b.height/2)});
+    if(main&&!main.isDestroyed()){const md=screen.getDisplayNearestPoint({x:main.getBounds().x+20,y:main.getBounds().y+20});if(md.id===d.id)return cb({});}
+    const srcs=await desktopCapturer.getSources({types:['screen']});pick=srcs.find(x=>String(x.display_id)===String(d.id));}
+   else{const srcs=await desktopCapturer.getSources({types:['window']});pick=srcs.find(x=>/^ZionPro display( 1)?$/.test(x.name))||srcs.find(x=>/^ZionPro display/.test(x.name));}
+   if(!pick)return cb({});const r={video:pick};if(capMode==='winaudio'&&req.audioRequested&&process.platform==='win32')r.audio='loopback';cb(r);}catch{cb({});}});
  Menu.setApplicationMenu(Menu.buildFromTemplate([...(process.platform==='darwin'?[{role:'appMenu'}]:[]),{role:'editMenu'},{label:'View',submenu:[{role:'zoomIn'},{role:'zoomOut'},{role:'resetZoom'},{type:'separator'},{role:'togglefullscreen'}]},{role:'windowMenu'},{label:'Help',submenu:[{label:'Check for updates…',click:checkNow},{label:'ZionPro version '+app.getVersion(),enabled:false}]}]));
  setupUpdates();
  createMain();});

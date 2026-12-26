@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('zionDesktop',{
  openDisplay:o=>ipcRenderer.invoke('zp:openDisplay',o),
  closeDisplays:()=>ipcRenderer.invoke('zp:closeDisplays'),
  hasDisplay:()=>ipcRenderer.invoke('zp:hasDisplay'),
+ capMode:m=>ipcRenderer.invoke('zp:capMode',m),
  streamInfo:()=>ipcRenderer.invoke('zp:streamInfo'),
  writeBackup:(n,t)=>ipcRenderer.invoke('zp:writeBackup',n,t),
  openBackups:()=>ipcRenderer.invoke('zp:openBackups'),
