@@ -223,6 +223,7 @@ kbd.key{font:12px var(--font);padding:1px 6px;border:1px solid var(--line);borde
 /* display + remote */
 html.dm{padding:0!important}
 html.dm body{padding:0;background:#000;overflow:hidden;cursor:default}
+html.strm,html.strm body{background:transparent!important}html.strm .screen,html.strm #disp{background:transparent!important}html.strm .screen.sx .wrap{visibility:hidden}html.strm .standby{display:none!important}
 html.dm.hidecur body{cursor:none}
 html.dm #app,html.dm #remote{display:none}
 html.ov #app,html.ov #remote,html.ov #disp,html.ov #stage{display:none}
@@ -628,14 +629,14 @@ const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slic
 const clone=o=>JSON.parse(JSON.stringify(o));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fold=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const IC={lower:'M3 4h18v9H3zM3 16h11v4H3z',music:'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01',layout:'M3 3h18v18H3zM3 9h18M9 21V9',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',play:'M6 4l14 8-14 8z',pause:'M7 4v16M17 4v16',prev:'M19 5v14L8 12zM5 5v14',next:'M5 5v14l11-7zM19 5v14',x:'M18 6L6 18M6 6l12 12',plus:'M12 5v14M5 12h14',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',search:'M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zM21 21l-4.3-4.3',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',timer:'M12 8v5l3 2M12 22a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 2h6',star:'M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z',monitor:'M3 4h18v12H3zM8 20h8M12 16v4',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',download:'M12 3v12m0 0l-4-4m4 4l4-4M4 21h16',upload:'M12 15V3m0 0L8 7m4-4l4 4M4 21h16',copy:'M9 9h11v11H9zM5 15V5h10',sparkle:'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',type:'M4 7V4h16v3M9 20h6M12 4v16',square:'M4 4h16v16H4z',eyeoff:'M3 3l18 18M10.6 6.1A9 9 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3.2 3.7M6.6 6.6C4 8.3 3 12 3 12s4 6 9 6a9 9 0 0 0 4-1',phone:'M7 2h10v20H7zM11 18h2',text:'M4 6h16M4 12h16M4 18h10',folder:'M3 6h6l2 2h10v11H3z',vol:'M4 9v6h4l5 4V5L8 9zM17 8a5 5 0 0 1 0 8',chev:'M6 9l6 6 6-6',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4'};
+const IC={camera:'M23 7l-7 5 7 5zM1 5h15v14H1z',mic:'M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8',lower:'M3 4h18v9H3zM3 16h11v4H3z',music:'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01',layout:'M3 3h18v18H3zM3 9h18M9 21V9',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',play:'M6 4l14 8-14 8z',pause:'M7 4v16M17 4v16',prev:'M19 5v14L8 12zM5 5v14',next:'M5 5v14l11-7zM19 5v14',x:'M18 6L6 18M6 6l12 12',plus:'M12 5v14M5 12h14',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',search:'M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zM21 21l-4.3-4.3',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',timer:'M12 8v5l3 2M12 22a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 2h6',star:'M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z',monitor:'M3 4h18v12H3zM8 20h8M12 16v4',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',download:'M12 3v12m0 0l-4-4m4 4l4-4M4 21h16',upload:'M12 15V3m0 0L8 7m4-4l4 4M4 21h16',copy:'M9 9h11v11H9zM5 15V5h10',sparkle:'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',type:'M4 7V4h16v3M9 20h6M12 4v16',square:'M4 4h16v16H4z',eyeoff:'M3 3l18 18M10.6 6.1A9 9 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3.2 3.7M6.6 6.6C4 8.3 3 12 3 12s4 6 9 6a9 9 0 0 0 4-1',phone:'M7 2h10v20H7zM11 18h2',text:'M4 6h16M4 12h16M4 18h10',folder:'M3 6h6l2 2h10v11H3z',vol:'M4 9v6h4l5 4V5L8 9zM17 8a5 5 0 0 1 0 8',chev:'M6 9l6 6 6-6',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4'};
 const ico=(n,fill)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','i');s.setAttribute('viewBox','0 0 24 24');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',IC[n]||'');if(fill)p.setAttribute('fill','currentColor');s.append(p);return s;};
 function toast(msg,ms=2600){$$('.toast').forEach(t=>t.remove());const t=h('div',{class:'toast',role:'status'},msg);document.body.append(t);setTimeout(()=>t.remove(),ms);}
-const APP_VER='1.35.0';
+const APP_VER='1.36.0';
 function webCheckUpdate(){if(!('serviceWorker'in navigator)||!/^https?:/.test(location.protocol))return toast('Updates are applied when you reload this page.');navigator.serviceWorker.getRegistration().then(async r=>{if(!r)return toast('Reload this page to get the newest version.');toast('Checking for updates…');try{await r.update();}catch{return toast('Could not check. Check the internet connection and try again.');}
  const w=r.installing||r.waiting;if(!w)return toast('You have the latest version ('+APP_VER+').');toast('Update found. Reloading…');const go=()=>setTimeout(()=>location.reload(),900);if(w.state==='activated')go();else w.addEventListener('statechange',()=>{if(w.state==='activated')go();});setTimeout(go,6000);}).catch(()=>toast('Could not check for updates.'));}
 const DESK=window.zionDesktop||null;if(DESK&&DESK.appVersion)DESK.appVersion().then(v=>{window._dv=v;}).catch(()=>{});
-const OUTN=+((location.hash.match(/^#display([23])$/)||[])[1]||1),IS_DISPLAY=/^#display[23]?$/.test(location.hash),IS_REMOTE=location.hash==='#remote',IS_STAGE=location.hash==='#stage',IS_OVL=/^#overlay(-key)?$/.test(location.hash),IS_FOLLOW=/\/follow\/?$/.test(location.pathname),IS_INTERP=location.hash==='#interpreter',IS_OP=!IS_DISPLAY&&!IS_REMOTE&&!IS_STAGE&&!IS_OVL&&!IS_FOLLOW&&!IS_INTERP;
+const OUTN=+((location.hash.match(/^#display([23])$/)||[])[1]||1),IS_DISPLAY=/^#(display[23]?|stream)$/.test(location.hash),IS_STRM=location.hash==='#stream',IS_REMOTE=location.hash==='#remote',IS_STAGE=location.hash==='#stage',IS_OVL=/^#overlay(-key)?$/.test(location.hash),IS_FOLLOW=/\/follow\/?$/.test(location.pathname),IS_INTERP=location.hash==='#interpreter',IS_OP=!IS_DISPLAY&&!IS_REMOTE&&!IS_STAGE&&!IS_OVL&&!IS_FOLLOW&&!IS_INTERP;
 
 /* ---------- storage ---------- */
 const MEM=new Map();let _db;
@@ -1498,7 +1499,7 @@ function startRelay(){const pin=new URLSearchParams(location.search).get('pin');
   relayPost=m=>{if(!RELAYTYPES.has(m.type))return;fetch('/send?pin='+encodeURIComponent(pin),{method:'POST',body:JSON.stringify(m)}).catch(()=>{});};return true;}catch{return false;}}
 
 /* ---------- congregation display ---------- */
-function bootDisplay(){const de=document.documentElement;de.classList.add('dm');document.title='ZionPro display'+(OUTN>1?' '+OUTN:'');
+function bootDisplay(){const de=document.documentElement;de.classList.add('dm');if(IS_STRM)de.classList.add('strm');document.title='ZionPro display'+(OUTN>1?' '+OUTN:'');
  const root=$('#disp');root.classList.remove('hide');const scr=makeScreen({fill:true});scr.el.style.height='100%';root.append(scr.el);
  const CLEAN=/[?&]clean=1/.test(location.search);const standby=h('div',{class:'standby'},CLEAN?'':(OUTN>1?'Screen '+OUTN+' connected. ':'ZionPro display connected. ')+(DESK?'Waiting for the operator.':'Click once to fill the screen and allow sound. Press F or Esc to leave full screen.'));root.append(standby);
  let seq=null,curTheme=null,isOwn=false,curB='',bgmEl=null;
@@ -1509,7 +1510,7 @@ function bootDisplay(){const de=document.documentElement;de.classList.add('dm');
  document.addEventListener('fullscreenchange',()=>standby.classList.toggle('hide',!!document.fullscreenElement||seq!=null));
  let idle;const wake=()=>{de.classList.remove('hidecur');clearTimeout(idle);idle=setTimeout(()=>de.classList.add('hidecur'),1800);};addEventListener('mousemove',wake);wake();
  addEventListener('pointerdown',()=>{const m=scr.media;if(m){m.muted=false;m.play().catch(()=>{});}document.querySelectorAll('video,audio').forEach(v=>{if(v.muted&&!v._forceMute){v.muted=false;}});});
- document.addEventListener('audio-locked',()=>send({type:'dstat',locked:true}));
+ document.addEventListener('audio-locked',()=>{if(!IS_STRM)send({type:'dstat',locked:true});});
  const apply=m=>{
   if(m.type==='sub'){drawSub(m);return;}
   if(m.type==='state'){drawSub(m.sub);scr.setAspect(m.aspect||'16:9');scr.lt(m.lt&&ltHas(m.lt,OUTN)?m.lt:null);scr.tk(m.tk&&tkHas(m.tk,OUTN)?m.tk:null);
@@ -1518,12 +1519,12 @@ function bootDisplay(){const de=document.documentElement;de.classList.add('dm');
    if(live){if(live.seq!==seq){seq=live.seq;curTheme=live.theme;scr.show(live.slide,live.theme,{trans:live.trans||(m.live&&m.live.trans),ms:live.ms});if(OUTN>1&&!isOwn)scr.el.querySelectorAll('video,audio').forEach(v=>{v.muted=true;v._forceMute=true;});}standby.classList.add('hide');}
    else if(seq!==null){seq=null;scr.show(null,{bg:{type:'color',c1:'#000'}},{trans:'fade',ms:300});}
    const wantB=(OUTN===1&&live&&live.bgm)||'';if(bgmEl)bgmEl.volume=clamp(live&&live.bgmVol!=null?+live.bgmVol:1,0,1);if(wantB!==curB){curB=wantB;if(bgmEl){bgmEl.pause();bgmEl.remove();bgmEl=null;}if(wantB){const a=h('audio',{loop:true});a.volume=clamp(live&&live.bgmVol!=null?+live.bgmVol:1,0,1);bgmEl=a;document.body.append(a);mediaURL(wantB).then(u=>{if(u&&curB===wantB){a.src=u;a.play().catch(()=>document.dispatchEvent(new CustomEvent('audio-locked')));}});}}
-   scr.black(black);scr.clear(clear);}
+   scr.black(black);scr.clear(clear);if(IS_STRM)scr.el.classList.toggle('sx',!live||!!clear||!!(m.strm&&m.strm.cam));}
   else if(m.type==='vctl'&&scr.yt&&OUTN===1){const y=scr.yt,c=(f,a)=>{try{y.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a||[]}),'*');}catch{}};if(m.action==='play')c('playVideo');else if(m.action==='pause')c('pauseVideo');else if(m.action==='restart'){c('seekTo',[0,true]);c('playVideo');}else if(m.action==='mute')c('mute');else if(m.action==='unmute')c('unMute');else if(m.action==='seek')c('seekTo',[m.t,true]);else if(m.action==='vol')c('setVolume',[Math.round(m.v*100)]);}
   else if(m.type==='vctl'){const v=scr.media||(OUTN===1?bgmEl:null);if(!v||(OUTN>1&&isOwn))return;try{if(m.action==='play')v.play();else if(m.action==='pause')v.pause();else if(m.action==='restart'){v.currentTime=0;v.play();}else if(m.action==='mute')v.muted=true;else if(m.action==='unmute')v.muted=false;else if(m.action==='seek')v.currentTime=m.t;else if(m.action==='vol')v.volume=clamp(m.v,0,1);}catch{}}
   else if(m.type==='vstate'&&OUTN>1){VSYNC.vs=m;VSYNC.at=Date.now();const v=scr.media;if(v&&!m.yt&&(!m.mid||!v._mid||m.mid===v._mid)&&v.readyState>0){try{if(Math.abs(v.currentTime-m.t)>.8)v.currentTime=m.t+(m.paused?0:.15);if(m.paused&&!v.paused)v.pause();else if(!m.paused&&v.paused)v.play().catch(()=>{});}catch{}}}
   else if(m.type==='media'){const r=mediaWait.get(m.id);if(r){mediaWait.delete(m.id);r(m.blob);}}
-  else if(m.type==='ident'){const d=h('div',{style:'position:fixed;inset:0;display:grid;place-items:center;background:#0b3d91;color:#fff;font:700 14vmin Arial;z-index:9;text-align:center'},m.multi?'Screen '+OUTN:(m.label||'Display'));document.body.append(d);setTimeout(()=>d.remove(),3000);}};
+  else if(m.type==='ident'&&!IS_STRM){const d=h('div',{style:'position:fixed;inset:0;display:grid;place-items:center;background:#0b3d91;color:#fff;font:700 14vmin Arial;z-index:9;text-align:center'},m.multi?'Screen '+OUTN:(m.label||'Display'));document.body.append(d);setTimeout(()=>d.remove(),3000);}};
  CH&&(CH.onmessage=e=>apply(e.data));relayHandler=m=>{if(m.type==='media-url'){const l=RW.get(m.id);if(l){RW.delete(m.id);l.forEach(f=>f('/media?id='+encodeURIComponent(m.id)+'&pin='+encodeURIComponent(RELAYPIN()||'')));}}else apply(m);};relayOpen=()=>send({type:'hello',n:OUTN});startRelay();
  const inTab=()=>{try{return !!(window.toolbar&&window.toolbar.visible)&&!document.fullscreenElement;}catch{return false;}};
  const tb=h('div',{style:'position:fixed;left:0;right:0;top:0;z-index:20;background:#7a1f24;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:10px 14px;display:none;gap:12px;align-items:center;flex-wrap:wrap'},
@@ -1532,8 +1533,8 @@ function bootDisplay(){const de=document.documentElement;de.classList.add('dm');
  document.body.appendChild(tb);window.__tb=tb;
  const fsb=h('div',{style:'position:fixed;left:0;right:0;top:0;z-index:19;background:#9a6a12;color:#fff;font:600 18px/1.4 system-ui,sans-serif;padding:14px 16px;text-align:center;display:none;cursor:pointer'},'Click anywhere on this screen to fill it completely (or press F). Until then, the computer desktop shows around it.');document.body.appendChild(fsb);
  const chk=()=>{if(DESK||CLEAN){tb.style.display='none';fsb.style.display='none';return;}const t=inTab();tb.style.display=t?'flex':'none';fsb.style.display=(!t&&!document.fullscreenElement)?'block':'none';};chk();addEventListener('resize',chk);document.addEventListener('fullscreenchange',chk);
- send({type:'hello',n:OUTN});setInterval(()=>{chk();send({type:'hb',n:OUTN,tab:DESK?false:inTab(),ext:(typeof screen!=='undefined'&&'isExtended' in screen)?screen.isExtended:null,fs:DESK?true:!!document.fullscreenElement,w:innerWidth,h:innerHeight});const v=scr.media;if(v&&OUTN===1)send({type:'vstate',mid:v._mid||'',t:v.currentTime||0,d:v.duration||0,paused:v.paused,muted:v.muted});else if(!v&&OUTN===1&&scr.yt&&scr.yt._t!=null)send({type:'vstate',yt:1,t:scr.yt._t||0,d:scr.yt._d||0,paused:scr.yt._s===2,muted:!!scr.yt._m});},1000);
- addEventListener('beforeunload',()=>send({type:'bye',n:OUTN}));}
+ if(!IS_STRM)send({type:'hello',n:OUTN});setInterval(()=>{if(IS_STRM)return;chk();send({type:'hb',n:OUTN,tab:DESK?false:inTab(),ext:(typeof screen!=='undefined'&&'isExtended' in screen)?screen.isExtended:null,fs:DESK?true:!!document.fullscreenElement,w:innerWidth,h:innerHeight});const v=scr.media;if(v&&OUTN===1)send({type:'vstate',mid:v._mid||'',t:v.currentTime||0,d:v.duration||0,paused:v.paused,muted:v.muted});else if(!v&&OUTN===1&&scr.yt&&scr.yt._t!=null)send({type:'vstate',yt:1,t:scr.yt._t||0,d:scr.yt._d||0,paused:scr.yt._s===2,muted:!!scr.yt._m});},1000);
+ addEventListener('beforeunload',()=>{if(!IS_STRM)send({type:'bye',n:OUTN});});}
 
 /* ---------- livestream text overlay (browser source for OBS, vMix, Streamlabs) ---------- */
 
@@ -1880,8 +1881,9 @@ async function snapLive(){const lv=OP.live;if(!lv||snapBusy||lv.seq===OP.snapSeq
   const data=cv.toDataURL('image/jpeg',.8);OP.snapSeq=seq;send({type:'snap',seq,img:data});
  }catch(e){OP.snapFail=(OP.snapFail||0)+1;if(OP.snapFail>3)OP.snapOff=true;}
  finally{if(host)host.remove();snapBusy=false;if(OP.live&&OP.live.seq!==OP.snapSeq&&!OP.snapOff)snapSoon();}}
+const strmView=()=>{try{return{cam:!!STREAM.cam};}catch{return{cam:false};}};
 function push(){snapSoon();pushStage();const live=OP.live;const outs={};for(const n of[2,3]){const o=OP.outs[n];outs[n]={follow:o.follow,black:o.black,clear:o.clear,live:o.live?{...o.live,trans:S.settings.trans||undefined}:null};}
- send({type:'state',aspect:S.settings.aspect,live:live?{seq:live.seq,slide:live.slide,theme:live.theme,bgm:live.bgm||'',bgmVol:live.bgmVol??1,trans:S.settings.trans||undefined}:null,black:OP.black,clear:OP.clear,outs,sub:OP.sub?{text:OP.sub.text,size:ICFG().size,pos:ICFG().pos}:null,lt:OP.lt||null,tk:OP.tk||null});try{if(typeof liveScr!=='undefined'&&liveScr&&liveScr.lt){liveScr.lt(OP.lt&&ltHas(OP.lt,1)?OP.lt:null);liveScr.tk&&liveScr.tk(OP.tk&&tkHas(OP.tk,1)?OP.tk:null);}}catch{}pushRemote();pushFollowSoon();}
+ send({type:'state',aspect:S.settings.aspect,live:live?{seq:live.seq,slide:live.slide,theme:live.theme,bgm:live.bgm||'',bgmVol:live.bgmVol??1,trans:S.settings.trans||undefined}:null,black:OP.black,clear:OP.clear,outs,sub:OP.sub?{text:OP.sub.text,size:ICFG().size,pos:ICFG().pos}:null,lt:OP.lt||null,tk:OP.tk||null,strm:strmView()});try{if(typeof liveScr!=='undefined'&&liveScr&&liveScr.lt){liveScr.lt(OP.lt&&ltHas(OP.lt,1)?OP.lt:null);liveScr.tk&&liveScr.tk(OP.tk&&tkHas(OP.tk,1)?OP.tk:null);}}catch{}pushRemote();pushFollowSoon();}
 function slideText(sl){return sl?(sl.title||sl.label||'')+(sl.kind==='text'&&sl.text?' – '+sl.text.split('\n')[0]:''):'';}
 let PRT=0;const pushRemoteSoon=()=>{clearTimeout(PRT);PRT=setTimeout(pushRemote,150);};
 function clockInfo(){const its=sch().items;const li=OP.live&&itemById(OP.live.itemId);return{is:OP.itemStart||0,ss:OP.svcStart||0,im:(li&&li.mins)||0,tm:its.reduce((a,x)=>a+(+x.mins||0),0)};}
@@ -2001,7 +2003,7 @@ if(!$('#mirrorbar')){document.body.append(h('div',{id:'mirrorbar',style:'positio
   mk('Edit',()=>[{label:'Undo'+(HIST.undo.length?'':' (nothing to undo)'),kbd:'Ctrl+Z',fn:undo},{label:'Redo'+(HIST.redo.length?'':' (nothing to redo)'),kbd:'Ctrl+Y',fn:redo},'-',{label:'Add title slide',fn:()=>addTextItem()},{label:'Add countdown timer',fn:()=>editItem({id:uid(),type:'timer',title:'Service starts in',mode:'duration',minutes:10,time:'09:00',endText:'Welcome'},true)},{label:'Add sermon outline and private notes',fn:()=>editItem({id:uid(),type:'sermon',title:'',preacher:'',points:'',reveal:true},true)},'-',{label:'Edit selected item',fn:()=>OP.ready&&editItem(itemById(OP.ready.itemId))},{label:'Background picture or video for selected item…',fn:()=>bgDialog()},{label:'Duplicate selected item',fn:()=>OP.ready&&dupItem(OP.ready.itemId)},{label:'Remove selected item',fn:()=>OP.ready&&removeItem(OP.ready.itemId)}]),
   mk('View',()=>[{label:LM?'Exit Live Mode':'Live Mode (clean view for the service)',fn:()=>setLiveMode(!LM)},{label:'Scrolling bar',sub:[{label:'Scrolling bar at the bottom…',fn:()=>tkDialog()},{label:'Stop the scrolling bar',fn:()=>tkHide()}]},{label:'Reset panel sizes',fn:()=>colReset()},'-',{label:'Dark theme',fn:()=>setUI('dark')},{label:'Light theme',fn:()=>setUI('light')},{label:'Follow system theme',fn:()=>setUI('system')},'-',{label:'Operator full screen',fn:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})},'-',{label:'Text size: Small',fn:()=>setZoom(.85)},{label:'Text size: Normal',fn:()=>setZoom(1)},{label:'Text size: Large',fn:()=>setZoom(1.12)},{label:'Text size: Extra large',fn:()=>setZoom(1.25)}]),
   mk('Library',()=>[{label:'New song…',fn:()=>songEditor()},{label:'New custom slide…',fn:()=>designer()},{label:'Bible translations…',fn:bibleManager},{label:'CCLI usage report…',fn:usageDialog},'-',{label:'Find lyrics online…',fn:lyricsDialog},{label:'Import songs…',fn:importSongs},{label:'Import media…',fn:()=>importMediaFiles()},{label:'Import PowerPoint (.pptx)…',fn:async()=>{const f=(await pickFile('.pptx'))[0];if(f)pptxDialog(f);}},{label:'Import PDF…',fn:async()=>{const f=(await pickFile('.pdf,application/pdf'))[0];if(f)pdfImportDialog(f);}},{label:'Restore from backup…',fn:restoreBackup},'-',{label:'Export songs…',fn:exportSongs},{label:'Export slides as PDF…',fn:pdfExportDialog},{label:'Backup everything…',fn:backupDialog}]),
-  mk(STREAM_ENABLED?'Stream & TV':'ZionPro TV',()=>[...(STREAM_ENABLED?[{label:'Go live to YouTube, Facebook…',fn:streamDialog},{label:'Add camera or capture card to schedule…',fn:addCameraDialog},...(DESK?[]:[{label:'Helper setup…',fn:streamHelp}]),'-']:[]),{label:'Go live on ZionPro TV…',fn:()=>tvDialog()}]),
+  mk(STREAM_ENABLED?'Stream & TV':'ZionPro TV',()=>[...(STREAM_ENABLED?[{label:'Go live: camera, slides and scriptures…',fn:streamDialog},{label:'Add camera or capture card to schedule…',fn:addCameraDialog},...(DESK?[]:[{label:'Helper setup…',fn:streamHelp}]),'-']:[]),{label:'Go live on ZionPro TV…',fn:()=>tvDialog()}]),
   mk('Settings',()=>[{label:'Presentation settings…',fn:settingsDialog},{label:'Slide templates…',fn:templateGallery},{label:'Themes…',fn:themeManager},{label:'Presentation display…',fn:displayDialog},...(DESK?[]:[{label:'Install ZionPro as an app…',fn:installApp}]),{label:'Cloud sync (shared folder)…',fn:syncDialog},{label:'Remote control…',fn:remoteDialog},{label:'Follow-along on phones…',fn:followDialog},{label:'Interpreter subtitles…',fn:interpDialog},{label:'Prayer requests and questions…',fn:inboxDialog},{label:'Giving slide…',fn:givingDialog},{label:'Livestream text overlay…',fn:overlayDialog},{label:'Restart the service clock',fn:()=>{OP.svcStart=OP.live?Date.now():0;OP.itemStart=OP.live?Date.now():0;push();toast('Service clock restarted');}}]),
   mk('Help',()=>[...(!DESK&&DESKTOP_URL?[{label:'Download the Windows app',fn:()=>window.open(DESKTOP_URL,'_blank')},'-']:[]),{label:'Keyboard shortcuts',kbd:'?',fn:helpDialog},{label:'Licence and upgrade…',fn:licenceDialog},{label:'Quick tour (5 steps)',fn:()=>startTour(0)},{label:'Getting started',fn:guideDialog},'-',{label:'Check for updates…',fn:()=>DESK&&DESK.checkUpdates?DESK.checkUpdates():webCheckUpdate()},{label:'About ZionPro · version '+(DESK?(window._dv||APP_VER):APP_VER),fn:()=>toast('ZionPro version '+(DESK?(window._dv||APP_VER):APP_VER))}]),
   h('button',{class:'btn lmbtn',id:'lmbtn',title:'Live Mode: a clean view for use during the service',onclick:()=>setLiveMode(!LM)},ico('monitor'),h('span',null,LM?'Live Mode: on':'Live Mode')),
@@ -2014,8 +2016,8 @@ const LIC_URL='https://licence.ambolajide.com.ng';
 const LIC_PUB={"kty":"EC","x":"ixsel0bc2UpKl96TzcJoJq7NsTgNujlimfcSmNX8sZw","y":"bFy4R7xZ3jfpU9_hlMGVCWE3bpSOlnjm7CHPEx1u5ok","crv":"P-256"};
 const LIC_FALLBACK_LEGACY_UNTIL=Date.parse('2027-03-31T23:59:59');
 const TIERS={free:0,pro:1,premium:2};
-const FEATURE_TIER={team:'pro',lower:'pro',remote:'pro',screens:'pro',stage:'pro',slideimport:'pro',templates:'pro',backgrounds:'pro',youtube:'pro',music:'pro',cloud:'pro',follow:'pro',ccli:'pro',tv:'pro',prelude:'pro',interp:'pro',prayer:'pro',giving:'pro',ai:'pro'};
-const FEATURE_NAME={team:'Team work on the service',lower:'Lower thirds',remote:'The phone remote',screens:'More than one screen',stage:'The stage display',slideimport:'PowerPoint and PDF import',templates:'All slide templates',backgrounds:'All built-in backgrounds',youtube:'YouTube videos',music:'The music player',cloud:'Cloud backup',follow:'Follow-along on phones',ccli:'CCLI reports',tv:'ZionPro TV (live to the world)',prelude:'The Worship Prelude',interp:'Interpreter subtitles',prayer:'Prayer requests and questions',giving:'The giving slide',ai:'AI helpers'};
+const FEATURE_TIER={team:'pro',lower:'pro',remote:'pro',screens:'pro',stage:'pro',slideimport:'pro',templates:'pro',backgrounds:'pro',youtube:'pro',music:'pro',cloud:'pro',follow:'pro',ccli:'pro',tv:'pro',prelude:'pro',interp:'pro',prayer:'pro',giving:'pro',ai:'pro',stream:'pro'};
+const FEATURE_NAME={team:'Team work on the service',lower:'Lower thirds',remote:'The phone remote',screens:'More than one screen',stage:'The stage display',slideimport:'PowerPoint and PDF import',templates:'All slide templates',backgrounds:'All built-in backgrounds',youtube:'YouTube videos',music:'The music player',cloud:'Cloud backup',follow:'Follow-along on phones',ccli:'CCLI reports',tv:'ZionPro TV (live to the world)',prelude:'The Worship Prelude',interp:'Interpreter subtitles',prayer:'Prayer requests and questions',giving:'The giving slide',ai:'AI helpers',stream:'Live streaming to YouTube and Facebook'};
 const LIC_LEGACY=(()=>{try{let v=localStorage.getItem('zionpro.legacy');if(v===null){v=localStorage.getItem('zionpro.seen')?'1':'0';localStorage.setItem('zionpro.legacy',v);}return v==='1';}catch{return false;}})();
 const LIC={tier:(LIC_LEGACY&&Date.now()<LIC_FALLBACK_LEGACY_UNTIL)?'pro':'free',until:(LIC_LEGACY&&Date.now()<LIC_FALLBACK_LEGACY_UNTIL)?LIC_FALLBACK_LEGACY_UNTIL:0,checked:0,payload:null,err:'',id:''};
 let LIC_KEY=null;LIC.seen=0;LIC.trial=false;LIC.trialAvail=false;LIC.trialDays=0;LIC.wa='';
@@ -2480,9 +2482,9 @@ function renderBar(){const b=$('#bar');const btn=(label,icon,fn,cls,title)=>h('b
   bk=btn('Black screen','square',toggleBlack,blk?'act':'','Make the screen black (B). Press again to bring the words back.'),cl=btn('Hide text','eyeoff',toggleClear,clr?'act':'','Hide the words but keep the background (C)'),
   st=btn(nScr()>1?'Start screens':'Open projector screen','monitor',startScreens,'',nScr()>1?'Open a display window on each projector screen':'Open the display window on the projector screen');
  const lmx=LM?[btn('Exit Live Mode','x',()=>setLiveMode(false),'exitlive','Go back to the full screen with the library')]:[];
- if(LM){b.replaceChildren(go,pv,nx,h('span',{class:'sep'}),...screenChips(),bk,cl,h('span',{class:'sep'}),st,stat,...lmx);return;}
+ if(LM){b.replaceChildren(go,pv,nx,h('span',{class:'sep'}),...screenChips(),bk,cl,h('span',{class:'sep'}),st,...streamBarBtns(),stat,...lmx);return;}
  b.replaceChildren(go,pv,nx,h('span',{class:'sep'}),...screenChips(),bk,cl,h('span',{class:'sep'}),
-  btn('','prev',()=>jumpItem(-1),'','Previous schedule item (Ctrl+←)'),btn('','next',()=>jumpItem(1),'','Next schedule item (Ctrl+→)'),h('span',{class:'sep'}),btn('Music','vol',musicPanel,MUS.a&&!MUS.a.paused?'act':'','Background music player'),st,btn('','sliders',displayDialog,'','Display settings, choose a screen, install the app'),stat);
+  btn('','prev',()=>jumpItem(-1),'','Previous schedule item (Ctrl+←)'),btn('','next',()=>jumpItem(1),'','Next schedule item (Ctrl+→)'),h('span',{class:'sep'}),btn('Music','vol',musicPanel,MUS.a&&!MUS.a.paused?'act':'','Background music player'),st,...streamBarBtns(),btn('','sliders',displayDialog,'','Display settings, choose a screen, install the app'),stat);
 }
 /* ---------- messages from display / remote ---------- */
 async function relayUpload(id){const pin=encodeURIComponent(RELAYPIN()||'');if(!/^[\w-]+$/.test(id))return;try{const q=`/media?id=${id}&pin=${pin}`;const hd=await fetch(q,{method:'HEAD'});if(!hd.ok){const b=await mediaBlob(id);if(!b)return;await fetch(q+'&type='+encodeURIComponent(b.type||'application/octet-stream'),{method:'POST',body:b});}send({type:'media-url',id});}catch{}}
@@ -3141,26 +3143,67 @@ async function addCameraDialog(){
  if(cams[0]){label.value=cams[0].label||'Camera';show(cams[0].deviceId);}else note.textContent='No camera was found. Connect it and reopen this window.';}
 /* ----- live streaming: capture the display window (or a camera) and hand it to the stream helper, which sends it on with ffmpeg ----- */
 const STREAM_ENABLED=!!DESK; /* live streaming is switched off for now; set to true to bring back the Stream menu */
-const STREAM={state:'off',since:0,stats:null,err:'',ws:null,rec:null,tracks:[],ctx:null,cfg:null,ui:null};
+const STREAM={state:'off',since:0,stats:null,err:'',ws:null,rec:null,tracks:[],ctx:null,cfg:null,ui:null,cam:false,pip:false,mute:false,mg:null,studio:false,noSys:false};
 const PLATFORMS={youtube:{n:'YouTube',url:'rtmp://a.rtmp.youtube.com/live2'},facebook:{n:'Facebook',url:'rtmps://live-api-s.facebook.com:443/rtmp'},twitch:{n:'Twitch',url:'rtmp://live.twitch.tv/app'},custom:{n:'Other (RTMP address)',url:''}};
-const streamDef=()=>({helper:'localhost:8788',pin:'',dests:[{p:'youtube',url:'',key:''}],height:720,fps:30,kbps:3500,src:'screen',sys:true,mic:''});
-async function loadStreamCfg(){if(!STREAM.cfg){let c=null;try{c=await kvGet('streamcfg');}catch{}STREAM.cfg={...streamDef(),...(c||{})};}return STREAM.cfg;}
+const streamDef=()=>({helper:'localhost:8788',pin:'',dests:[{p:'youtube',url:'',key:''}],height:720,fps:30,kbps:3500,src:'studio',sys:true,mic:'default',cam:''});
+async function loadStreamCfg(){if(!STREAM.cfg){let c=null;try{c=await kvGet('streamcfg');}catch{}STREAM.cfg={...streamDef(),...(c||{})};if(!STREAM.cfg.v2){Object.assign(STREAM.cfg,{v2:1,src:'studio',mic:'default',cam:'',sys:true});}}return STREAM.cfg;}
 const destURL=d=>{const p=PLATFORMS[d.p]||PLATFORMS.custom;const base=(d.p==='custom'?d.url:p.url).trim().replace(/\/+$/,'');const k=(d.key||'').trim();return k?base+'/'+k:base;};
 function streamPill(){const p=$('#pstream');if(!p)return;const on=STREAM.state!=='off';p.classList.toggle('hide',!on);p.classList.toggle('live',STREAM.state==='live');
  if(on)p.lastChild.textContent=STREAM.state==='live'?'Streaming '+fmtT((Date.now()-STREAM.since)/1000):STREAM.state==='error'?'Stream problem':'Starting stream…';}
 setInterval(()=>{streamPill();STREAM.ui&&STREAM.ui();},1000);
-function streamCleanup(){try{if(STREAM.rec&&STREAM.rec.state!=='inactive')STREAM.rec.stop();}catch{}STREAM.rec=null;STREAM.tracks.forEach(t=>{try{t.stop();}catch{}});STREAM.tracks=[];try{STREAM.ctx&&STREAM.ctx.close();}catch{}STREAM.ctx=null;
+function streamCleanup(){try{studioStop();}catch{}STREAM.cam=false;STREAM.mg=null;STREAM.studio=false;try{push();renderBar();}catch{}try{if(STREAM.rec&&STREAM.rec.state!=='inactive')STREAM.rec.stop();}catch{}STREAM.rec=null;STREAM.tracks.forEach(t=>{try{t.stop();}catch{}});STREAM.tracks=[];try{STREAM.ctx&&STREAM.ctx.close();}catch{}STREAM.ctx=null;
  if(STREAM.ws){try{if(STREAM.ws.readyState===1)STREAM.ws.send(JSON.stringify({cmd:'stop'}));STREAM.ws.close();}catch{}STREAM.ws=null;}}
 function streamStop(err){streamCleanup();STREAM.state=err?'error':'off';STREAM.err=err||'';STREAM.stats=null;streamPill();STREAM.ui&&STREAM.ui();if(!err)toast('Stream stopped');}
-async function streamStart(){const c=STREAM.cfg;
+/* ---------- Studio: the camera and the slides mixed into one picture for the live stream (Windows app) ---------- */
+const STUDIO={cv:null,ctx:null,fcv:null,fctx:null,vid:null,timer:0,W:1280,H:720};
+const studioSlidesOn=()=>!!OP.live&&!OP.clear&&!STREAM.cam;
+function studioFrame(f){if(!f)return;try{
+ const b=f.buf instanceof Uint8Array?f.buf:new Uint8Array(f.buf);const n=f.w*f.h*4;if(!b||b.length<n)return;
+ const full=f.w>=f.fw*.9&&f.h>=f.fh*.9;
+ if(full&&(!STUDIO.fcv||STUDIO.fcv.width!==f.w||STUDIO.fcv.height!==f.h)){STUDIO.fcv=document.createElement('canvas');STUDIO.fcv.width=f.w;STUDIO.fcv.height=f.h;STUDIO.fctx=STUDIO.fcv.getContext('2d');}
+ if(!STUDIO.fcv)return;
+ const px=new Uint8ClampedArray(n);
+ for(let i=0;i<n;i+=4){const a=b[i+3];if(a===255){px[i]=b[i+2];px[i+1]=b[i+1];px[i+2]=b[i];px[i+3]=255;}else if(a){const k=255/a;px[i]=b[i+2]*k;px[i+1]=b[i+1]*k;px[i+2]=b[i]*k;px[i+3]=a;}}
+ STUDIO.fctx.putImageData(new ImageData(px,f.w,f.h),full?0:f.x,full?0:f.y);}catch{}}
+function studioDraw(){const{ctx,vid,W,H}=STUDIO;if(!ctx)return;
+ ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ const ok=!!(vid&&vid.readyState>=2&&vid.videoWidth);
+ const cover=(x,y,w,h)=>{const k=Math.max(w/vid.videoWidth,h/vid.videoHeight),dw=vid.videoWidth*k,dh=vid.videoHeight*k;ctx.drawImage(vid,x+(w-dw)/2,y+(h-dh)/2,dw,dh);};
+ if(ok)cover(0,0,W,H);
+ if(STUDIO.fcv)ctx.drawImage(STUDIO.fcv,0,0,W,H);
+ if(ok&&STREAM.pip&&studioSlidesOn()){const w=Math.round(W*.22),hh=Math.round(w*9/16),m=Math.round(W*.02),x=W-w-m,y=m;
+  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,hh,10);ctx.clip();cover(x,y,w,hh);ctx.restore();
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x,y,w,hh,10);ctx.stroke();}}
+async function studioStart(c){
+ if(!DESK||!DESK.studioOpen||!DESK.onFrame)throw new Error('Live streaming needs the newest ZionPro for Windows. Install the latest version and try again.');
+ const H=c.height,W=Math.round(H*16/9/2)*2;STUDIO.W=W;STUDIO.H=H;STUDIO.fcv=null;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;STUDIO.cv=cv;STUDIO.ctx=cv.getContext('2d');
+ /* sound from ZionPro itself (music, videos). It must be asked for first, straight after the click. If it is not available the stream still works with the microphone. */
+ let extra=[];STREAM.noSys=false;
+ if(c.sys&&DESK.capMode){try{await DESK.capMode('loop');const s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});s.getVideoTracks().forEach(t=>t.stop());extra=s.getAudioTracks();STREAM.tracks.push(...extra);if(!extra.length)STREAM.noSys=true;}catch{STREAM.noSys=true;}}
+ if(c.cam!=='none'){let cam;try{cam=await navigator.mediaDevices.getUserMedia({video:{deviceId:c.cam&&c.cam!=='default'?{exact:c.cam}:undefined,width:{ideal:W},height:{ideal:H},frameRate:{ideal:c.fps}},audio:false});}
+  catch(e){throw new Error((e&&e.name==='NotAllowedError'?'The camera is blocked. In Windows open Settings > Privacy > Camera and allow desktop apps. ':e&&(e.name==='NotFoundError'||e.name==='OverconstrainedError')?'No camera was found. Plug it in, or choose “No camera (slides only)”. ':'The camera could not start. ')+'(You can also choose “No camera (slides only)”.)');}
+  STREAM.tracks.push(...cam.getTracks());const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=cam;try{await v.play();}catch{}STUDIO.vid=v;}
+ DESK.onFrame(studioFrame);await DESK.studioOpen({w:W});
+ STUDIO.timer=setInterval(studioDraw,Math.round(1000/c.fps));studioDraw();
+ return{vtrack:cv.captureStream(c.fps).getVideoTracks()[0],extra};}
+function studioStop(){clearInterval(STUDIO.timer);STUDIO.timer=0;try{if(DESK){DESK.onFrame&&DESK.onFrame(null);DESK.studioClose&&DESK.studioClose();}}catch{}STUDIO.ctx=null;STUDIO.cv=null;STUDIO.vid=null;STUDIO.fcv=null;}
+function streamBarBtns(){if(!STREAM.studio||!(STREAM.state==='live'||STREAM.state==='starting'))return[];
+ const bt=(label,icon,fn,on,title)=>h('button',{class:'btn'+(on?' act':''),title,onclick:fn},ico(icon),label);
+ return[h('span',{class:'sep'}),
+  bt('Camera full screen','camera',()=>{STREAM.cam=!STREAM.cam;push();renderBar();},STREAM.cam,'Show the camera full screen on the stream. Slides and scriptures stay on the church screen but are hidden from viewers until you press this again. Lower thirds and the scrolling bar stay.'),
+  bt('Camera in corner','monitor',()=>{STREAM.pip=!STREAM.pip;renderBar();},STREAM.pip,'Show a small camera picture in the top corner while slides are on the stream'),
+  bt(STREAM.mute?'Mic is off':'Mic is on','mic',()=>{STREAM.mute=!STREAM.mute;if(STREAM.mg)STREAM.mg.gain.value=STREAM.mute?0:1;renderBar();},STREAM.mute,'Mute or unmute the microphone on the stream only')];}
+async function streamStart(){if(!need('stream'))return;const c=await loadStreamCfg();if(DESK){const si=await DESK.streamInfo();c.helper='127.0.0.1:'+si.port;c.pin=si.pin;c.src='studio';}
  const dests=c.dests.filter(d=>d.key.trim()||(d.p==='custom'&&/\/.+/.test(d.url.replace(/^\w+:\/\//,'')))).map(destURL);
  if(!dests.length)return toast('Enter a stream key for at least one platform.',5000);if(!c.pin.trim())return toast('Enter the PIN shown in the stream helper window.',5000);
  if(!navigator.mediaDevices)return toast('Streaming needs ZionPro to be opened from https:// or localhost.',6000);
  STREAM.state='starting';STREAM.err='';streamPill();STREAM.ui&&STREAM.ui();await kvSet('streamcfg',c);
  let vtrack,extra=[];
  try{
-  if(DESK&&c.src==='screen'&&!(await DESK.hasDisplay()))throw new Error('Open the congregation screen first (Start screens), then press Go live.');
-  if(c.src==='camera'){const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:c.fps}}});STREAM.tracks.push(...s.getTracks());vtrack=s.getVideoTracks()[0];}
+  if(DESK&&c.src==='studio'){const r=await studioStart(c);vtrack=r.vtrack;extra=r.extra;STREAM.studio=true;}
+  else if(DESK&&c.src==='screen'&&!(await DESK.hasDisplay()))throw new Error('Open the congregation screen first (Start screens), then press Go live.');
+  else if(c.src==='camera'){const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:c.fps}}});STREAM.tracks.push(...s.getTracks());vtrack=s.getVideoTracks()[0];}
   else{if(!navigator.mediaDevices.getDisplayMedia)throw new Error('This browser cannot share a window. Use Chrome or Edge.');
    const grab=audio=>navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:c.fps},width:{ideal:1920},height:{ideal:1080}},audio,selfBrowserSurface:'exclude',systemAudio:audio?'include':'exclude',surfaceSwitching:'exclude'});
    let s=null,lastE=null;
@@ -3179,7 +3222,7 @@ async function streamStart(){const c=STREAM.cfg;
   const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();STREAM.ctx=ctx;const dest=ctx.createMediaStreamDestination();
   const osc=ctx.createOscillator(),g0=ctx.createGain();g0.gain.value=0;osc.connect(g0).connect(dest);osc.start();
   if(extra.length)ctx.createMediaStreamSource(new MediaStream(extra)).connect(dest);
-  if(c.mic!==''){const ms=await navigator.mediaDevices.getUserMedia({audio:{deviceId:c.mic==='default'?undefined:{exact:c.mic},echoCancellation:true,noiseSuppression:true}});STREAM.tracks.push(...ms.getTracks());ctx.createMediaStreamSource(ms).connect(dest);}
+  if(c.mic!==''){const ms=await navigator.mediaDevices.getUserMedia({audio:{deviceId:c.mic==='default'?undefined:{exact:c.mic},echoCancellation:true,noiseSuppression:true}});STREAM.tracks.push(...ms.getTracks());const mg=ctx.createGain();mg.gain.value=STREAM.mute?0:1;STREAM.mg=mg;ctx.createMediaStreamSource(ms).connect(mg).connect(dest);}
   const out=new MediaStream([vtrack,dest.stream.getAudioTracks()[0]]);
   const ws=new WebSocket(`ws://${c.helper.trim()}/stream?pin=${encodeURIComponent(c.pin.trim())}`);ws.binaryType='arraybuffer';STREAM.ws=ws;
   await new Promise((res,rej)=>{ws.onopen=res;ws.onerror=()=>rej(new Error('Could not reach the stream helper at '+c.helper+'. Is it running on this computer? Check the PIN and address.'));setTimeout(()=>rej(new Error('The stream helper did not answer.')),8000);});
@@ -3194,32 +3237,50 @@ async function streamStart(){const c=STREAM.cfg;
   const mt=['video/webm;codecs=h264,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
   const rec=new MediaRecorder(out,{mimeType:mt,videoBitsPerSecond:Math.max(4e6,c.kbps*1300),audioBitsPerSecond:128000});STREAM.rec=rec;
   rec.ondataavailable=async ev=>{if(ev.data.size&&ws.readyState===1)ws.send(await ev.data.arrayBuffer());};rec.onerror=()=>streamStop('The browser could not record the picture.');
-  rec.start(500);STREAM.state='live';STREAM.since=Date.now();streamPill();STREAM.ui&&STREAM.ui();toast('You are live. Check your platform’s preview before announcing.',6000);
+  rec.start(500);STREAM.state='live';STREAM.since=Date.now();streamPill();STREAM.ui&&STREAM.ui();renderBar();push();toast('You are live. Check your platform’s preview before announcing.'+(STREAM.noSys?' (Sound from ZionPro’s music and videos could not be added. The microphone is on.)':''),8000);
  }catch(e){streamStop((e&&e.name==='NotAllowedError'?'Permission was not given. ':'')+(e&&e.message||String(e)));}}
-async function streamDialog(){const c=await loadStreamCfg();if(DESK){const si=await DESK.streamInfo();c.helper='127.0.0.1:'+si.port;c.pin=si.pin;}
+async function streamDialog(){if(!need('stream'))return;const c=await loadStreamCfg();if(DESK){const si=await DESK.streamInfo();c.helper='127.0.0.1:'+si.port;c.pin=si.pin;c.src='studio';}
  const stat=h('div',{class:'pill',style:'align-self:flex-start'},h('span',{class:'dot'}),h('span',null,''));const errBox=h('p',{style:'color:var(--live);margin:0;font-size:12px'});
- const src=sel([['screen','The ZionPro display window (songs, scripture, slides, camera items)'],['camera','A camera only (no slides)']],c.src,{onchange:e=>{c.src=e.target.value;}});
+ const live=()=>STREAM.state==='live'||STREAM.state==='starting';
+ /* camera and microphone with a preview, so nobody goes live blind */
+ const vid=h('video',{playsInline:true,autoplay:true,style:'width:100%;height:210px;background:#000;border-radius:8px;object-fit:cover'});vid.muted=true;
+ const meter=h('div',{style:'height:8px;border-radius:4px;background:var(--panel2);overflow:hidden'},h('div',{style:'height:100%;width:0;background:#2fbf71;transition:width .08s'}));
+ const camNote=h('p',{class:'hint',style:'margin:0'},'');
+ const cam=sel([['','Default camera'],['none','No camera (slides only)']],c.cam||'',{onchange:e=>{c.cam=e.target.value;prev();}});
+ const mic=sel([['','No microphone'],['default','Default microphone']],c.mic,{onchange:e=>{c.mic=e.target.value;prev();}});
+ let pvS=[],pctx=null,raf=0;
+ const stopPrev=()=>{cancelAnimationFrame(raf);pvS.forEach(t=>{try{t.stop();}catch{}});pvS=[];try{pctx&&pctx.close();}catch{}pctx=null;vid.srcObject=null;meter.firstChild.style.width='0';};
+ const fillLists=async()=>{const cs=await listDevices('videoinput'),ms=await listDevices('audioinput');
+  cam.replaceChildren(h('option',{value:''},'Default camera'),...cs.filter(d=>d.deviceId&&d.deviceId!=='default').map((d,i)=>h('option',{value:d.deviceId,selected:d.deviceId===c.cam},d.label||'Camera '+(i+1))),h('option',{value:'none',selected:c.cam==='none'},'No camera (slides only)'));
+  mic.replaceChildren(h('option',{value:''},'No microphone'),h('option',{value:'default',selected:c.mic==='default'},'Default microphone'),...ms.filter(d=>d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications').map((d,i)=>h('option',{value:d.deviceId,selected:d.deviceId===c.mic},d.label||'Microphone '+(i+1))));};
+ const prev=async()=>{stopPrev();camNote.textContent='';if(live()||!navigator.mediaDevices)return;
+  if(c.cam!=='none'){try{const s=await navigator.mediaDevices.getUserMedia({video:{deviceId:c.cam&&c.cam!=='default'?{exact:c.cam}:undefined,width:{ideal:1280},height:{ideal:720}},audio:false});pvS.push(...s.getTracks());vid.srcObject=s;}catch(e){camNote.textContent=e&&e.name==='NotAllowedError'?'The camera is blocked. Open Windows Settings > Privacy > Camera and allow desktop apps.':'No camera could be started. You can still go live with slides only.';}}
+  if(c.mic!==''){try{const s=await navigator.mediaDevices.getUserMedia({audio:{deviceId:c.mic==='default'?undefined:{exact:c.mic},echoCancellation:true,noiseSuppression:true}});pvS.push(...s.getTracks());const AC=window.AudioContext||window.webkitAudioContext;pctx=new AC();const an=pctx.createAnalyser();an.fftSize=512;pctx.createMediaStreamSource(s).connect(an);const buf=new Uint8Array(an.fftSize);
+    const tick=()=>{an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));meter.firstChild.style.width=Math.min(100,Math.round(m/128*160))+'%';raf=requestAnimationFrame(tick);};tick();}catch{camNote.textContent=(camNote.textContent?camNote.textContent+' ':'')+'The microphone could not start.';}}
+  fillLists();};
  const sys=h('input',{type:'checkbox',checked:c.sys,onchange:e=>{c.sys=e.target.checked;}});
- const mic=sel([['','No microphone']],c.mic,{onchange:e=>{c.mic=e.target.value;}});
- listDevices('audioinput').then(a=>{if(!a.length)return;mic.replaceChildren(h('option',{value:''},'No microphone'),...a.map((d,i)=>h('option',{value:d.deviceId||'default',selected:(d.deviceId||'default')===c.mic},d.label||'Microphone '+(i+1))));});
- const helper=inp(c.helper,{oninput:e=>{c.helper=e.target.value;}}),pin=inp(c.pin,{placeholder:'4 digits shown in the helper window',oninput:e=>{c.pin=e.target.value;}});
- const q=sel([['480','480p, light'],['720','720p (recommended)'],['1080','1080p, needs a strong computer and 6+ Mbps upload']],String(c.height),{onchange:e=>{c.height=+e.target.value;c.kbps=c.height>=1080?6000:c.height>=720?3500:1500;}});
- const fps=sel([['25','25 fps'],['30','30 fps'],['50','50 fps'],['60','60 fps']],String(c.fps),{onchange:e=>{c.fps=+e.target.value;}});
+ const q=sel([['480','Data saver (480p)'],['720','Standard (720p) - recommended'],['1080','High (1080p) - needs a strong computer and fast internet']],String(c.height),{onchange:e=>{c.height=+e.target.value;c.kbps=c.height>=1080?6000:c.height>=720?3500:1500;gb();}});
+ const gbN=h('p',{class:'hint',style:'margin:0'});const gb=()=>{gbN.textContent='This uses about '+(((c.kbps+128)*3600/8/1e6)).toFixed(1)+' GB of internet data for every hour you are live. Use a wired connection if you can.';};gb();
+ const fps=sel([['25','25 frames a second'],['30','30 frames a second (recommended)']],String(Math.min(30,c.fps)),{onchange:e=>{c.fps=+e.target.value;}});
+ if(c.fps>30)c.fps=30;
  const dl=h('div',{style:'display:flex;flex-direction:column;gap:8px'});
- const drawD=()=>dl.replaceChildren(...c.dests.map((d,i)=>h('div',{style:'display:grid;grid-template-columns:150px 1fr auto;gap:6px;align-items:center'},
+ const HINT={youtube:'On youtube.com: Create > Go live > Stream. Copy the Stream key.',facebook:'On Facebook: Live video > Streaming software. Copy the Stream key (Facebook gives a new key each time).',twitch:'Twitch dashboard > Settings > Stream. Copy the Primary Stream key.',custom:''};
+ const drawD=()=>dl.replaceChildren(...c.dests.map((d,i)=>h('div',{style:'display:flex;flex-direction:column;gap:4px'},h('div',{style:'display:grid;grid-template-columns:150px 1fr auto;gap:6px;align-items:center'},
   sel(Object.entries(PLATFORMS).map(([k,v])=>[k,v.n]),d.p,{onchange:e=>{d.p=e.target.value;drawD();}}),
-  d.p==='custom'?h('div',{class:'row',style:'flex-wrap:nowrap'},inp(d.url,{placeholder:'rtmp://server/app',oninput:e=>{d.url=e.target.value;}}),inp(d.key,{type:'password',placeholder:'Stream key',autocomplete:'off',oninput:e=>{d.key=e.target.value;}})):inp(d.key,{type:'password',placeholder:'Stream key from '+PLATFORMS[d.p].n,autocomplete:'off',oninput:e=>{d.key=e.target.value;}}),
-  c.dests.length>1?h('button',{class:'btn sm ghost','aria-label':'Remove',onclick:()=>{c.dests.splice(i,1);drawD();}},ico('x')):h('span'))));drawD();
- const goBtn=h('button',{class:'btn pri',onclick:()=>{if(STREAM.state==='live'||STREAM.state==='starting')streamStop();else streamStart();}},'');
+  d.p==='custom'?h('div',{class:'row',style:'flex-wrap:nowrap'},inp(d.url,{placeholder:'rtmp://server/app',oninput:e=>{d.url=e.target.value;}}),inp(d.key,{type:'password',placeholder:'Stream key',autocomplete:'off',oninput:e=>{d.key=e.target.value;}})):inp(d.key,{type:'password',placeholder:'Paste your stream key here',autocomplete:'off',oninput:e=>{d.key=e.target.value;}}),
+  c.dests.length>1?h('button',{class:'btn sm ghost','aria-label':'Remove',onclick:()=>{c.dests.splice(i,1);drawD();}},ico('x')):h('span')),HINT[d.p]?h('span',{class:'hint',style:'margin:0'},HINT[d.p]):null)));drawD();
+ const goBtn=h('button',{class:'btn pri',onclick:()=>{if(live())streamStop();else{stopPrev();streamStart();}}},'');
  const upd=()=>{const s=STREAM.state;stat.classList.toggle('live',s==='live');stat.lastChild.textContent=s==='live'?'LIVE '+fmtT((Date.now()-STREAM.since)/1000)+(STREAM.stats?' · '+Math.round(STREAM.stats.kbps)+' kbps · '+Math.round(STREAM.stats.fps)+' fps':''):s==='starting'?'Starting…':s==='error'?'Stopped with a problem':'Not streaming';errBox.textContent=STREAM.err||'';goBtn.textContent=s==='live'||s==='starting'?'Stop streaming':'Go live';goBtn.className='btn '+(s==='live'||s==='starting'?'danger':'pri');};
  STREAM.ui=upd;upd();
- const m=modal({title:'Live stream',cls:'mid',onclose:()=>{STREAM.ui=null;kvSet('streamcfg',c);},body:[stat,errBox,
-  h('p',{class:'hint'},(DESK?'ZionPro sends what the congregation sees (Screen 1) to YouTube, Facebook or another service. Everything needed is built in. Start the screens first, then press Go live.':'ZionPro sends what the congregation sees to YouTube, Facebook or another service through a small helper program on this computer (it needs ffmpeg). Setup steps are under Stream > Helper setup.')),
-  lab('What to broadcast',src),h('label',{class:'row'},sys,'Include sound from the shared window (songs, videos)'),lab('Add a microphone (pastor, choir mix)',mic),
+ const m=modal({title:'Go live',cls:'mid',onclose:()=>{stopPrev();STREAM.ui=null;kvSet('streamcfg',c);},body:[stat,errBox,
+  h('p',{class:'hint'},'Paste your stream key, check that you can see and hear yourself, then press Go live. Viewers see your camera full screen. When you show a song, scripture or slide it appears on the stream just as it does on the church screen, and the camera comes back when you hide it. Lower thirds and the scrolling bar show on the stream too.'),
   h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Send to')),dl,h('button',{class:'btn sm',style:'align-self:flex-start',onclick:()=>{c.dests.push({p:'facebook',url:'',key:''});drawD();}},ico('plus'),'Add another platform'),
-  h('div',{class:'g2'},lab('Picture size',q),lab('Frame rate',fps)),...(DESK?[]:[h('div',{class:'g2'},lab('Stream helper address',helper),lab('Helper PIN',pin))]),
-  h('p',{class:'hint'},(DESK?'Stream keys stay on this computer and are not included in backups. Going live picks the congregation screen by itself. Use a wired internet connection with at least 5 Mbps upload for 720p.':'Stream keys stay on this computer, are not included in backups, and are sent only to the helper. When you press Go live, the browser asks you to choose what to share: pick the ZionPro display window and tick the sound option if offered.'))],
-  actions:[h('button',{class:'btn',onclick:()=>m.close()},'Close'),goBtn]});}
+  h('div',{class:'g2'},lab('Camera',cam),lab('Microphone',mic)),vid,camNote,h('div',null,h('div',{class:'hint',style:'margin:0 0 4px'},'Microphone level (speak to see it move)'),meter),
+  h('label',{class:'row'},sys,'Also send the sound from ZionPro (music and videos you play). Use headphones so the room does not echo.'),
+  h('details',null,h('summary',{style:'cursor:pointer;color:var(--mut)'},'More options'),h('div',{style:'display:flex;flex-direction:column;gap:8px;margin-top:8px'},h('div',{class:'g2'},lab('Picture quality',q),lab('Frame rate',fps)),gbN)),
+  h('p',{class:'hint'},'Stream keys stay on this computer and are not included in backups. Keep ZionPro open while you are live.')],
+  actions:[h('button',{class:'btn',onclick:()=>m.close()},'Close'),goBtn]});
+ prev();}
 function streamHelp(){modal({title:'Stream helper setup',cls:'mid',body:[h('p',null,'Web pages cannot talk to YouTube or Facebook streaming servers directly, so ZionPro uses a small helper on the computer that runs the service. You set it up once.'),
  h('ol',{style:'line-height:1.7;padding-left:20px;margin:0'},h('li',null,'Install ffmpeg (free, ffmpeg.org). On Windows, download a build, unzip it and add its bin folder to PATH, or put ffmpeg.exe in the same folder as the helper.'),h('li',null,'Install Node.js (nodejs.org) if it is not installed.'),h('li',null,'In the ZionPro folder you uploaded, find stream-helper.js. Copy that file to the computer that runs the display, open a Command Prompt in that folder and run: node stream-helper.js'),h('li',null,'The window shows a 4-digit PIN. Keep it open during the service.'),h('li',null,'In YouTube Studio choose Create > Go live and copy the Stream key. In Facebook choose Live video > Streaming software and copy the key.'),h('li',null,'In ZionPro choose Stream > Go live, paste the key, enter the PIN, press Go live and choose the ZionPro display window when the browser asks.')),
  h('p',{class:'hint'},'Tips: use a wired internet connection with upload speed of at least 5 Mbps for 720p. Platforms add a delay of several seconds. Always check the platform preview before you tell people you are live. The camera item (Item > Camera or capture card) puts live video on the congregation screen, and it is included in the stream.')],actions:[h('button',{class:'btn pri',onclick:e=>e.target.closest('.mback').querySelector('.btn.ghost').click()},'Close')]});}

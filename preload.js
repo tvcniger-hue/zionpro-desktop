@@ -20,4 +20,7 @@ contextBridge.exposeInMainWorld('zionDesktop',{
  syncMediaRead:(f,n)=>ipcRenderer.invoke('zp:syncMediaRead',f,n),
  syncMediaWrite:(f,n,b)=>ipcRenderer.invoke('zp:syncMediaWrite',f,n,b),
  fetchJson:u=>ipcRenderer.invoke('zp:fetchJson',u),
+ studioOpen:o=>ipcRenderer.invoke('zp:studioOpen',o),
+ studioClose:()=>ipcRenderer.invoke('zp:studioClose'),
+ onFrame:cb=>{ipcRenderer.removeAllListeners('zp:frame');if(typeof cb==='function')ipcRenderer.on('zp:frame',(e,f)=>cb(f));},
  openOutput:()=>ipcRenderer.invoke('zp:openOutput')});

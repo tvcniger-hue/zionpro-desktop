@@ -1,6 +1,7 @@
 const {app,BrowserWindow,ipcMain,screen,session,desktopCapturer,Menu,shell,dialog}=require('electron');
 const path=require('path'),fs=require('fs'),crypto=require('crypto');
 const {startServer}=require('./server'),{startStream}=require('./stream');
+app.commandLine.appendSwitch('disable-renderer-backgrounding');app.commandLine.appendSwitch('disable-background-timer-throttling');app.commandLine.appendSwitch('disable-features','CalculateNativeWinOcclusion');
 const PORT=47821,SPORT=47822; /* fixed, so the saved songs and settings stay in the same place every time */
 app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
 if(!app.requestSingleInstanceLock()){app.quit();}
@@ -25,7 +26,7 @@ ipcMain.handle('zp:openDisplay',(e,o)=>{const n=[1,2,3].includes(o&&o.n)?o.n:1;c
  w.setMenuBarVisibility(false);w.loadURL(url);w.webContents.on('before-input-event',(ev,inp)=>{if(inp.type==='keyDown'&&inp.key==='Escape'&&w.isFullScreen()){/* keep the congregation screen locked on */ev.preventDefault();}});
  w.on('closed',()=>{if(displays[n]===w)delete displays[n];});displays[n]=w;return true;});
 ipcMain.handle('zp:closeDisplays',()=>{for(const k in displays){try{displays[k].destroy();}catch{}delete displays[k];}return true;});
-let capMode='win';ipcMain.handle('zp:capMode',(e,m)=>{capMode=['win','winaudio','screen'].includes(m)?m:'win';return true;});
+let capMode='win';ipcMain.handle('zp:capMode',(e,m)=>{capMode=['win','winaudio','screen','loop'].includes(m)?m:'win';return true;});
 ipcMain.handle('zp:hasDisplay',()=>!!(displays[1]&&!displays[1].isDestroyed()));
 const backupDir=()=>path.join(app.getPath('documents'),'ZionPro Backups');
 ipcMain.handle('zp:writeBackup',(e,name,text)=>{try{if(typeof name!=='string'||!/^[\w.\-]+\.json$/.test(name)||typeof text!=='string')return{ok:false};const dir=backupDir();fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,name),text);
@@ -47,6 +48,18 @@ ipcMain.handle('zp:syncMediaWrite',(e,f,n,buf)=>{if(!okFolder(f)||!okName(n))thr
 ipcMain.handle('zp:fetchJson',async(e,url)=>{const u=new URL(url);if(u.protocol!=='https:'||u.hostname!=='lrclib.net')throw new Error('blocked');const r=await require('electron').net.fetch(url,{headers:{'User-Agent':'ZionPro/1.2 (church presentation software)'}});if(!r.ok)throw new Error('The lyrics service answered '+r.status);return r.json();});
 let outWin=null;ipcMain.handle('zp:openOutput',()=>{if(outWin&&!outWin.isDestroyed()){outWin.focus();return true;}
  outWin=new BrowserWindow({width:1280,height:720,title:'ZionPro overlay',backgroundColor:'#00b140',autoHideMenuBar:true,webPreferences:webPrefs});outWin.setMenuBarVisibility(false);outWin.loadURL(`http://localhost:${PORT}/?pin=${cfg.pin}#overlay-key`);outWin.on('closed',()=>{outWin=null;});return true;});
+
+/* Live stream studio: the slides, lower thirds and scrolling bar are drawn in a hidden window (no screen capture, so it works with one monitor and with no projector connected). Each picture is handed to the ZionPro window, which mixes it with the camera. */
+let studioWin=null;
+ipcMain.handle('zp:studioOpen',(e,o)=>{const w=Math.min(1920,Math.max(640,Math.round(+(o&&o.w)||1280))),h=Math.round(w*9/16);
+ if(studioWin&&!studioWin.isDestroyed())studioWin.destroy();
+ const sw=new BrowserWindow({width:w,height:h,useContentSize:true,show:false,frame:false,transparent:true,backgroundColor:'#00000000',skipTaskbar:true,webPreferences:{...webPrefs,offscreen:true}});studioWin=sw;
+ const wc=sw.webContents;try{wc.setAudioMuted(true);}catch{}try{wc.setFrameRate(15);}catch{}
+ wc.on('did-finish-load',()=>{try{wc.enableDeviceEmulation({screenPosition:'desktop',screenSize:{width:w,height:h},viewPosition:{x:0,y:0},deviceScaleFactor:1,viewSize:{width:w,height:h},scale:1});}catch{}try{wc.invalidate();}catch{}});
+ wc.on('paint',(ev,dirty,image)=>{if(!main||main.isDestroyed())return;try{const sz=image.getSize();main.webContents.send('zp:frame',{w:sz.width,h:sz.height,x:dirty.x,y:dirty.y,dw:dirty.width,dh:dirty.height,fw:w,fh:h,buf:image.toBitmap()});}catch{}});
+ sw.on('closed',()=>{if(studioWin===sw)studioWin=null;});
+ sw.loadURL(`http://localhost:${PORT}/?clean=1#stream`);return true;});
+ipcMain.handle('zp:studioClose',()=>{if(studioWin&&!studioWin.isDestroyed())studioWin.destroy();studioWin=null;return true;});
 ipcMain.handle('zp:streamInfo',()=>({port:SPORT,pin:streamPin}));
 
 /* Updates: checks GitHub for a newer version, downloads it quietly, and installs it only when ZionPro is closed, so a service is never interrupted. */
@@ -77,7 +90,10 @@ app.whenReady().then(async()=>{
  return srcs.find(x=>x.id===id)||srcs.find(x=>/^ZionPro display( 1)?$/.test(x.name))||srcs.find(x=>/^ZionPro display/.test(x.name))||null;}
 ipcMain.handle('zp:capSource',async(e,kind)=>{try{const p=await capSrc(kind==='screen'?'screen':'win');return p?p.id:'';}catch{return '';}});
 /* Going live picks the congregation display by itself, so nobody is asked what to share. The display window is found by its exact id (not by its title), then the monitor it sits on. */
-session.defaultSession.setDisplayMediaRequestHandler(async(req,cb)=>{try{const pick=await capSrc(capMode==='screen'?'screen':'win');
+session.defaultSession.setDisplayMediaRequestHandler(async(req,cb)=>{try{
+   /* 'loop': only the computer's sound is wanted (music and videos from ZionPro). Any screen is given as the required video, and the page drops it at once. */
+   if(capMode==='loop'){const ss=await desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:1,height:1}});if(!ss.length)return cb({});const r0={video:ss[0]};if(process.platform==='win32')r0.audio='loopback';return cb(r0);}
+   const pick=await capSrc(capMode==='screen'?'screen':'win');
    if(!pick)return cb({});const r={video:pick};if(capMode==='winaudio'&&req.audioRequested&&process.platform==='win32')r.audio='loopback';cb(r);}catch{cb({});}});
  Menu.setApplicationMenu(Menu.buildFromTemplate([...(process.platform==='darwin'?[{role:'appMenu'}]:[]),{role:'editMenu'},{label:'View',submenu:[{role:'zoomIn'},{role:'zoomOut'},{role:'resetZoom'},{type:'separator'},{role:'togglefullscreen'}]},{role:'windowMenu'},{label:'Help',submenu:[{label:'Check for updates…',click:checkNow},{label:'ZionPro version '+app.getVersion(),enabled:false}]}]));
  setupUpdates();
