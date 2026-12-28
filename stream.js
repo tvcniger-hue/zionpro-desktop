@@ -17,10 +17,10 @@ function startStream({port,pin,ffmpeg,allowFile=false}){
    if(!haveFF)return send({type:'error',text:'The streaming engine (ffmpeg) could not start on this computer.'});
    const dests=(cfg.dests||[]).filter(d=>okDest(d,allowFile));if(!dests.length)return send({type:'error',text:'No valid destination. Addresses must start with rtmp:// or rtmps://'});
    const h=Math.min(1080,Math.max(360,+cfg.height||720)),fps=Math.min(60,Math.max(10,+cfg.fps||30)),vb=Math.min(12000,Math.max(500,+cfg.kbps||3500));
-   const a=['-hide_banner','-loglevel','info','-fflags','+genpts','-i','pipe:0','-vf',`scale=-2:${h}:flags=bicubic,format=yuv420p`,'-r',String(fps),'-c:v','libx264','-preset','veryfast','-tune','zerolatency','-b:v',vb+'k','-maxrate',vb+'k','-bufsize',(vb*2)+'k','-g',String(fps*2),'-c:a','aac','-b:a','128k','-ar','44100','-ac','2'];
+   const a=['-hide_banner','-loglevel','info','-fflags','+genpts','-i','pipe:0','-vf',`fps=${fps},scale=-2:${h}:flags=bicubic,format=yuv420p`,'-af','aresample=async=1000','-c:v','libx264','-preset','veryfast','-tune','zerolatency','-b:v',vb+'k','-minrate',vb+'k','-maxrate',vb+'k','-bufsize',(vb*2)+'k','-x264-params',`nal-hrd=cbr:force-cfr=1:keyint=${fps*2}:min-keyint=${fps*2}:scenecut=0`,'-g',String(fps*2),'-c:a','aac','-b:a','128k','-ar','44100','-ac','2'];
    if(dests.length===1)a.push('-f','flv',dests[0]);else a.push('-map','0:v','-map','0:a?','-f','tee',dests.map(d=>'[f=flv:onfail=ignore]'+d).join('|'));
    ff=spawn(FF,a,{stdio:['pipe','ignore','pipe'],windowsHide:true});ff.stdin.on('error',()=>{});
-   ff.stderr.on('data',d=>{for(const l of d.toString().split(/[\r\n]+/)){if(!l)continue;tail.push(l);if(tail.length>12)tail.shift();const m=/frame=\s*(\d+).*?fps=\s*([\d.]+).*?bitrate=\s*([\d.]+)kbits\/s/.exec(l);if(m)send({type:'stats',frames:+m[1],fps:+m[2],kbps:+m[3]});}});
+   ff.stderr.on('data',d=>{for(const l of d.toString().split(/[\r\n]+/)){if(!l)continue;tail.push(l);if(tail.length>12)tail.shift();const m=/frame=\s*(\d+).*?fps=\s*([\d.]+).*?bitrate=\s*([\d.]+)kbits\/s/.exec(l);if(m){const sp=/speed=\s*([\d.]+)x/.exec(l);send({type:'stats',frames:+m[1],fps:+m[2],kbps:+m[3],speed:sp?+sp[1]:null});}}});
    ff.on('exit',code=>{ff=null;send({type:'ended',code,tail:tail.slice(-6).map(x=>x.replace(/(rtmps?:\/\/[^\s]*\/)[^\s\/]+/gi,'$1****'))});});
    send({type:'started',dests:dests.length});};
   const onMsg=(op,data)=>{

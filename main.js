@@ -11,7 +11,8 @@ function loadCfg(){try{cfg=JSON.parse(fs.readFileSync(cfgFile(),'utf8'));}catch{
 function ffmpegPath(){try{let p=require('ffmpeg-static');if(p&&app.isPackaged)p=p.replace('app.asar','app.asar.unpacked');return p;}catch{return null;}}
 const webPrefs={preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false};
 function createMain(){
- main=new BrowserWindow({width:1500,height:920,minWidth:1000,minHeight:640,title:'ZionPro',backgroundColor:'#12151b',autoHideMenuBar:true,webPreferences:webPrefs,icon:path.join(__dirname,'build','icon.png')});
+ main=new BrowserWindow({width:1500,height:920,minWidth:1000,minHeight:640,show:false,title:'ZionPro',backgroundColor:'#12151b',autoHideMenuBar:true,webPreferences:webPrefs,icon:path.join(__dirname,'build','icon.png')});
+ main.once('ready-to-show',()=>{main.maximize();main.show();});setTimeout(()=>{if(main&&!main.isDestroyed()&&!main.isVisible()){main.maximize();main.show();}},4000);
  main.loadURL(`http://localhost:${PORT}/?pin=${cfg.pin}`);
  main.webContents.setWindowOpenHandler(({url})=>{if(/^https?:\/\/localhost:/.test(url))return{action:'allow',overrideBrowserWindowOptions:{autoHideMenuBar:true,webPreferences:webPrefs}};shell.openExternal(url);return{action:'deny'};});
  main.on('closed',()=>{main=null;for(const k in displays){try{displays[k].destroy();}catch{}}app.quit();});}
