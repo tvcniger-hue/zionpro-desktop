@@ -23,4 +23,9 @@ contextBridge.exposeInMainWorld('zionDesktop',{
  studioOpen:o=>ipcRenderer.invoke('zp:studioOpen',o),
  studioClose:()=>ipcRenderer.invoke('zp:studioClose'),
  onFrame:cb=>{ipcRenderer.removeAllListeners('zp:frame');if(typeof cb==='function')ipcRenderer.on('zp:frame',(e,f)=>cb(f));},
+ whStatus:m=>ipcRenderer.invoke('zp:whStatus',m),
+ whInstall:m=>ipcRenderer.invoke('zp:whInstall',m),
+ whTranscribe:(b,o)=>ipcRenderer.invoke('zp:whTranscribe',b,o),
+ whRemove:()=>ipcRenderer.invoke('zp:whRemove'),
+ onWhProg:cb=>{ipcRenderer.removeAllListeners('zp:whProg');if(typeof cb==='function')ipcRenderer.on('zp:whProg',(e,p)=>cb(p));},
  openOutput:()=>ipcRenderer.invoke('zp:openOutput')});

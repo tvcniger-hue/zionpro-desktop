@@ -46,7 +46,7 @@ ipcMain.handle('zp:syncWrite',(e,f,t)=>{if(!okFolder(f)||typeof t!=='string')thr
 ipcMain.handle('zp:syncMediaList',(e,f)=>{if(!okFolder(f))return[];const d=path.join(f,'media');return fs.existsSync(d)?fs.readdirSync(d).filter(okName):[];});
 ipcMain.handle('zp:syncMediaRead',(e,f,n)=>{if(!okFolder(f)||!okName(n))return null;const p=path.join(f,'media',n);return fs.existsSync(p)?fs.readFileSync(p):null;});
 ipcMain.handle('zp:syncMediaWrite',(e,f,n,buf)=>{if(!okFolder(f)||!okName(n))throw new Error('bad name');const d=path.join(f,'media');fs.mkdirSync(d,{recursive:true});const p=path.join(d,n),tmp=p+'.tmp';fs.writeFileSync(tmp,Buffer.from(buf));fs.renameSync(tmp,p);return true;});
-ipcMain.handle('zp:fetchJson',async(e,url)=>{const u=new URL(url);if(u.protocol!=='https:'||u.hostname!=='lrclib.net')throw new Error('blocked');const r=await require('electron').net.fetch(url,{headers:{'User-Agent':'ZionPro/1.2 (church presentation software)'}});if(!r.ok)throw new Error('The lyrics service answered '+r.status);return r.json();});
+ipcMain.handle('zp:fetchJson',async(e,url)=>{const u=new URL(url);if(u.protocol!=='https:'||!(u.hostname==='lrclib.net'||(u.hostname==='zionpro.ambolajide.com.ng'&&/^\/bibles\/[\w.-]+\.json$/.test(u.pathname))))throw new Error('blocked');const r=await require('electron').net.fetch(url,{headers:{'User-Agent':'ZionPro/1.2 (church presentation software)'}});if(!r.ok)throw new Error('The lyrics service answered '+r.status);return r.json();});
 let outWin=null;ipcMain.handle('zp:openOutput',()=>{if(outWin&&!outWin.isDestroyed()){outWin.focus();return true;}
  outWin=new BrowserWindow({width:1280,height:720,title:'ZionPro overlay',backgroundColor:'#00b140',autoHideMenuBar:true,webPreferences:webPrefs});outWin.setMenuBarVisibility(false);outWin.loadURL(`http://localhost:${PORT}/?pin=${cfg.pin}#overlay-key`);outWin.on('closed',()=>{outWin=null;});return true;});
 
@@ -62,6 +62,13 @@ ipcMain.handle('zp:studioOpen',(e,o)=>{const w=Math.min(1920,Math.max(640,Math.r
  sw.loadURL(`http://localhost:${PORT}/?clean=1#stream`);return true;});
 ipcMain.handle('zp:studioClose',()=>{if(studioWin&&!studioWin.isDestroyed())studioWin.destroy();studioWin=null;return true;});
 ipcMain.handle('zp:streamInfo',()=>({port:SPORT,pin:streamPin}));
+
+/* live transcript: local speech-to-text (whisper.cpp), downloaded on demand */
+const whisper=require('./whisper').make(path.join(app.getPath('userData'),'whisper'),{bundled:app.isPackaged?path.join(process.resourcesPath,'speech'):path.join(__dirname,'speech')});
+ipcMain.handle('zp:whStatus',(e,m)=>whisper.status(m));
+ipcMain.handle('zp:whInstall',async(e,m)=>{try{const st=await whisper.install(m,p=>{try{e.sender.send('zp:whProg',p);}catch{}});return{ok:true,st};}catch(err){return{ok:false,error:String(err&&err.message||err)};}});
+ipcMain.handle('zp:whTranscribe',async(e,buf,o)=>{try{return{ok:true,text:await whisper.transcribe(Buffer.from(buf),{model:o&&o.model,lang:o&&o.lang,prompt:String((o&&o.prompt)||'').slice(0,400)})};}catch(err){return{ok:false,error:String(err&&err.message||err)};}});
+ipcMain.handle('zp:whRemove',()=>whisper.remove());
 
 /* Updates: checks GitHub for a newer version, downloads it quietly, and installs it only when ZionPro is closed, so a service is never interrupted. */
 let updater=null,manualCheck=false;

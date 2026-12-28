@@ -1,7 +1,7 @@
 {
   "name": "zionpro",
   "productName": "ZionPro",
-  "version": "1.37.1",
+  "version": "1.41.0",
   "description": "Church presentation and worship service software",
   "main": "main.js",
   "author": "ZionPro",
@@ -40,6 +40,7 @@
       "preload.js",
       "server.js",
       "stream.js",
+      "whisper.js",
       "web/**/*",
       "build/icon.png",
       "package.json"
@@ -48,6 +49,7 @@
       "node_modules/ffmpeg-static/**"
     ],
     "win": {
+      "extraResources": [{"from": "speech", "to": "speech"}],
       "target": [
         "nsis"
       ],

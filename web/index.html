@@ -391,6 +391,31 @@ html.lm .bar .stat{display:none}
 .tourcard{position:fixed;z-index:200;width:min(380px,calc(100vw - 32px));background:var(--panel);color:var(--text,inherit);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 48px #000a;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
 .tourcard h3{margin:0;font-size:18px}.tourcard p{margin:0;line-height:1.55}
 .tourdots{display:flex;gap:6px}.tourdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tourdots i.on{background:#4da3ff}
+
+/* speaker timer */
+.tml{position:absolute;inset:0;container-type:size;pointer-events:none;z-index:6;overflow:hidden}
+.tmn{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-variant-numeric:tabular-nums;font-weight:800;line-height:1.05}
+.tmn.full{inset:0}
+.tmn.cn{padding:1.2cqh 2.4cqh;border-radius:1.6cqh}
+.tmn .tn{font-size:.28em;font-weight:600;opacity:.85;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.15em}
+.tmn.tl{left:2.5cqh;top:2.5cqh}.tmn.tr{right:2.5cqh;top:2.5cqh}.tmn.bl{left:2.5cqh;bottom:2.5cqh}.tmn.br{right:2.5cqh;bottom:2.5cqh}
+.st-tm{font-variant-numeric:tabular-nums;font-weight:800;font-size:5.2vh;line-height:1;padding:.1em .5em;border-radius:.3em;background:#101a30}
+.tmtabs{display:flex;gap:6px;margin-bottom:2px}
+.tmchips{display:flex;gap:6px;flex-wrap:wrap}
+.tmchips .btn.act{background:var(--accent,#2f6fed);color:#fff}
+.tmprev{position:relative;aspect-ratio:16/9;background:#1b2336;border-radius:8px;overflow:hidden}
+.tmbar{font-variant-numeric:tabular-nums;font-weight:700}
+
+/* live transcript */
+#trpanel{position:fixed;right:16px;bottom:72px;width:370px;max-height:70vh;z-index:70;background:var(--panel);color:var(--text,inherit);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0008;display:flex;flex-direction:column;overflow:hidden}
+#trpanel .trh{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:700}
+#trpanel .trb{padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+#trpanel .trchip{display:flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+#trpanel .trchip b{flex:1;min-width:0}
+#trpanel .trchip small{display:block;opacity:.7;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trpanel .trlog{font-size:12px;opacity:.85;max-height:110px;overflow:auto;white-space:pre-wrap;border-top:1px dashed var(--line);padding-top:6px}
+#trpanel .trdot{width:9px;height:9px;border-radius:50%;background:#777}#trpanel .trdot.on{background:#2fbf71;animation:lglow 1.6s ease-in-out infinite}
+#trpanel .trbar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}#trpanel .trbar i{display:block;height:100%;width:0;background:#2f6fed}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .tkl{position:absolute;inset:0;container-type:size;pointer-events:none;overflow:hidden;z-index:5}
@@ -631,7 +656,7 @@ const fold=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const IC={camera:'M23 7l-7 5 7 5zM1 5h15v14H1z',mic:'M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8',lower:'M3 4h18v9H3zM3 16h11v4H3z',music:'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01',layout:'M3 3h18v18H3zM3 9h18M9 21V9',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',play:'M6 4l14 8-14 8z',pause:'M7 4v16M17 4v16',prev:'M19 5v14L8 12zM5 5v14',next:'M5 5v14l11-7zM19 5v14',x:'M18 6L6 18M6 6l12 12',plus:'M12 5v14M5 12h14',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',search:'M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zM21 21l-4.3-4.3',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',timer:'M12 8v5l3 2M12 22a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 2h6',star:'M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z',monitor:'M3 4h18v12H3zM8 20h8M12 16v4',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',download:'M12 3v12m0 0l-4-4m4 4l4-4M4 21h16',upload:'M12 15V3m0 0L8 7m4-4l4 4M4 21h16',copy:'M9 9h11v11H9zM5 15V5h10',sparkle:'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',type:'M4 7V4h16v3M9 20h6M12 4v16',square:'M4 4h16v16H4z',eyeoff:'M3 3l18 18M10.6 6.1A9 9 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3.2 3.7M6.6 6.6C4 8.3 3 12 3 12s4 6 9 6a9 9 0 0 0 4-1',phone:'M7 2h10v20H7zM11 18h2',text:'M4 6h16M4 12h16M4 18h10',folder:'M3 6h6l2 2h10v11H3z',vol:'M4 9v6h4l5 4V5L8 9zM17 8a5 5 0 0 1 0 8',chev:'M6 9l6 6 6-6',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4'};
 const ico=(n,fill)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','i');s.setAttribute('viewBox','0 0 24 24');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',IC[n]||'');if(fill)p.setAttribute('fill','currentColor');s.append(p);return s;};
 function toast(msg,ms=2600){$$('.toast').forEach(t=>t.remove());const t=h('div',{class:'toast',role:'status'},msg);document.body.append(t);setTimeout(()=>t.remove(),ms);}
-const APP_VER='1.37.1';
+const APP_VER='1.41.0';
 function webCheckUpdate(){if(!('serviceWorker'in navigator)||!/^https?:/.test(location.protocol))return toast('Updates are applied when you reload this page.');navigator.serviceWorker.getRegistration().then(async r=>{if(!r)return toast('Reload this page to get the newest version.');toast('Checking for updates…');try{await r.update();}catch{return toast('Could not check. Check the internet connection and try again.');}
  const w=r.installing||r.waiting;if(!w)return toast('You have the latest version ('+APP_VER+').');toast('Update found. Reloading…');const go=()=>setTimeout(()=>location.reload(),900);if(w.state==='activated')go();else w.addEventListener('statechange',()=>{if(w.state==='activated')go();});setTimeout(go,6000);}).catch(()=>toast('Could not check for updates.'));}
 const DESK=window.zionDesktop||null;if(DESK&&DESK.appVersion)DESK.appVersion().then(v=>{window._dv=v;}).catch(()=>{});
@@ -815,6 +840,130 @@ function tkHas(d,k){return !!d&&(d.scr&&d.scr.length?d.scr:[1]).includes(k);}
 function tkShow(d){if(!need('lower'))return false;if(!String(d.text||'').trim()){toast('Type the words to scroll first.');return false;}clearTimeout(OP.tkT);let sc=(d.scr&&d.scr.length?d.scr:[1]).filter(k=>k<=nScr());if(!sc.length)sc=[1];OP.tk={...d,scr:sc,seq:++OP.seq};const m=+d.mins||0;if(m>0)OP.tkT=setTimeout(tkHide,m*60000);push();tkStatus();return true;}
 function tkHide(){clearTimeout(OP.tkT);OP.tk=null;push();tkStatus();}
 function tkStatus(){const e=document.getElementById('tkstat');if(e)e.textContent=OP.tk?'Scrolling now: '+String(OP.tk.text).slice(0,60):'Not scrolling';const b=document.getElementById('tkstop');if(b)b.disabled=!OP.tk;}
+/* ---------- speaker timer ---------- */
+const TM_LOOK={font:'',color:'#ffffff',bg:'#000000',warnC:'#ffc300',overC:'#ff383c',transp:false,showName:true,corner:'tr',size:'m'};
+const TM_DEF={name:'Sermon',min:30,sec:0,warn:60,mode:'corner',stage:true,scr:[],strm:false};
+const tmLook=()=>Object.assign({},TM_LOOK,S.settings.tmLook||{});
+const tmFmt=l=>{if(l<=-1){const x=Math.floor(-l);return'-'+Math.floor(x/60)+':'+String(x%60).padStart(2,'0');}const x=Math.max(0,Math.ceil(l));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');};
+const tmLeft=t=>t.run?(t.endAt-Date.now())/1000:t.left;
+function tmSnap(){const t=OP.tm;if(!t)return null;return{seq:t.seq,name:t.name,total:t.total,left:tmLeft(t),run:t.run,warn:t.warn,mode:t.mode,stage:t.stage,scr:t.scr,strm:t.strm,look:t.look};}
+function tmColor(sn,l){const k=sn.look||TM_LOOK;return l<=0?k.overC:(sn.warn>0&&l<=sn.warn)?k.warnC:k.color;}
+function tmLeftSn(sn){return sn.run?sn.left-(performance.now()-sn._r)/1000:sn.left;}
+function tmLayer(){const el=h('div',{class:'tml'});let sn=null,node=null,tv=null,iv=0;
+ const draw=()=>{if(!sn||!node)return;const l=tmLeftSn(sn);tv.textContent=tmFmt(l);node.style.color=tmColor(sn,l);};
+ const show=d=>{clearInterval(iv);if(node){node.remove();node=null;}sn=null;if(!d)return;sn={...d,_r:performance.now()};const k=sn.look||TM_LOOK,full=sn.mode==='only';
+  tv=h('div',{class:'tv',style:`font-size:${full?(k.size==='s'?20:k.size==='l'?42:32):(k.size==='s'?6:k.size==='l'?13:9)}cqh`});
+  node=h('div',{class:'tmn '+(full?'full':'cn '+(k.corner||'tr')),style:`${k.font?'font-family:'+(FONTS[k.font]||k.font)+';':''}background:${k.transp?'transparent':full?k.bg:k.bg+'d9'}`},...(k.showName&&sn.name?[h('div',{class:'tn',style:`font-size:${full?3.4:1.8}cqh`},sn.name)]:[]),tv);
+  el.append(node);draw();iv=setInterval(draw,250);};
+ return{el,show};}
+function tmHas(sn,k){return !!sn&&(IS_STRM?!!sn.strm:(sn.scr||[]).includes(k));}
+let TMSY=0;
+function tmPush(){push();renderBar();}
+function tmStart(cfg){if(!need('timer'))return false;const total=Math.max(1,Math.round((+cfg.min||0)*60+(+cfg.sec||0)));
+ OP.tm={name:cfg.name||'Timer',total,left:total,run:true,endAt:Date.now()+total*1000,warn:+cfg.warn||0,mode:cfg.mode==='only'?'only':'corner',stage:cfg.stage!==false,scr:(cfg.scr||[]).filter(k=>k<=nScr()),strm:!!cfg.strm,look:tmLook(),seq:++OP.seq};
+ tmPush();return true;}
+function tmPause(){const t=OP.tm;if(!t)return;if(t.run){t.left=tmLeft(t);t.run=false;}else{t.endAt=Date.now()+t.left*1000;t.run=true;}tmPush();}
+function tmAdd(sec){const t=OP.tm;if(!t)return;if(t.run)t.endAt+=sec*1000;else t.left+=sec;tmPush();}
+function tmReset(){const t=OP.tm;if(!t)return;t.left=t.total;t.endAt=Date.now()+t.total*1000;tmPush();}
+function tmStop(){if(!OP.tm)return;OP.tm=null;tmPush();}
+setInterval(()=>{if(OP.tm&&OP.tm.run){try{send({type:'tm',tm:tmSnap()});}catch{}}},10000);
+setInterval(()=>{if(IS_DISPLAY||IS_REMOTE)return;for(const e of document.querySelectorAll('[data-tmt]')){const t=OP.tm;if(!t){continue;}const l=tmLeft(t);e.textContent=tmFmt(l);e.style.color=l<=0?t.look.overC:(t.warn>0&&l<=t.warn)?t.look.warnC:'';}},300);
+function tmBarBtns(){const t=OP.tm;if(!t)return[h('button',{class:'btn',title:'Speaker timer: a countdown for the preacher on the stage screen (and, if you choose, the church screen)',onclick:()=>tmDialog()},ico('timer'),'Timer')];
+ const l=tmLeft(t);return[h('span',{class:'sep'}),h('button',{class:'btn act tmbar',title:'Open the timer settings',onclick:()=>tmDialog()},ico('timer'),(t.name||'Timer')+' ',h('span',{'data-tmt':1},tmFmt(l))),
+  h('button',{class:'btn',title:t.run?'Pause the timer':'Continue the timer',onclick:tmPause},ico(t.run?'pause':'play')),h('button',{class:'btn',title:'Add one minute',onclick:()=>tmAdd(60)},'+1'),h('button',{class:'btn',title:'Take away one minute',onclick:()=>tmAdd(-60)},'−1'),h('button',{class:'btn',title:'Stop the timer and take it off the screens',onclick:tmStop},ico('x'))];}
+function tmDialog(startTab){if(!need('timer'))return;S.timers=S.timers||[];const D=Object.assign({},TM_DEF,S.settings.tmLast||{});if(OP.tm&&!startTab){D.name=OP.tm.name;}
+ const L=tmLook();const keep=()=>{S.settings.tmLast={...D};save();};const keepL=()=>{S.settings.tmLook={...L};save();if(OP.tm){OP.tm.look={...L};tmPush();}};
+ let tab=startTab||'timer';const panel=h('div',{style:'display:flex;flex-direction:column;gap:10px'});
+ const tabs=h('div',{class:'tmtabs'});
+ const setTab=t=>{tab=t;draw();};
+ const nS=nScr();
+ const chips=(vals,get,set,fmt)=>h('div',{class:'tmchips'},...vals.map(v=>h('button',{class:'btn sm'+(get()===v?' act':''),onclick:e=>{set(v);draw();}},fmt?fmt(v):v)));
+ const pvBox=()=>{const b=h('div',{class:'tmprev'});const y=tmLayer();b.append(y.el);y.show({name:D.name,total:D.min*60+D.sec,left:(D.warn>0?D.warn-5:754),run:false,warn:D.warn,mode:D.mode,look:{...L}});return b;};
+ const tmTab=()=>{const nm=h('input',{class:'field',value:D.name,placeholder:'Name of the timer',oninput:e=>{D.name=e.target.value;keep();}});
+  const len=h('div',{class:'row',style:'gap:6px;align-items:center'},h('input',{class:'field',type:'number',min:0,max:600,style:'width:80px',value:D.min,'aria-label':'Minutes',oninput:e=>{D.min=Math.max(0,+e.target.value||0);keep();}}),h('span',null,'min'),h('input',{class:'field',type:'number',min:0,max:59,style:'width:70px',value:D.sec,'aria-label':'Seconds',oninput:e=>{D.sec=clamp(+e.target.value||0,0,59);keep();}}),h('span',null,'sec'));
+  const lenChips=h('div',{class:'tmchips'},...[5,10,15,30,45].map(v=>h('button',{class:'btn sm'+(D.min===v&&!D.sec?' act':''),onclick:()=>{D.min=v;D.sec=0;keep();draw();}},v+' min')));
+  const nameChips=h('div',{class:'tmchips'},...['Sermon','Choir','Worship','Announcements','Prayer','Offering'].map(v=>h('button',{class:'btn sm'+(D.name===v?' act':''),onclick:()=>{D.name=v;keep();draw();}},v)));
+  const cb=(label,on,fn,hint)=>h('label',{style:'display:flex;gap:8px;align-items:center',title:hint||''},h('input',{type:'checkbox',checked:on,onchange:e=>fn(e.target.checked)}),label);
+  const where=h('div',{style:'display:flex;flex-direction:column;gap:4px'},cb('Stage display (the preacher\'s screen)',D.stage!==false,v=>{D.stage=v;keep();},'The stage page, usually a monitor facing the pulpit'),
+   ...[1,2,3].filter(k=>k<=nS).map(k=>cb('Congregation screen '+k+(k===1?' (main output)':''),(D.scr||[]).includes(k),v=>{const a=new Set(D.scr||[]);v?a.add(k):a.delete(k);D.scr=[...a].sort();keep();draw();},'Show the countdown on the church screen')),
+   ...(typeof STREAM_ENABLED!=='undefined'&&STREAM_ENABLED?[cb('Live stream',!!D.strm,v=>{D.strm=v;keep();},'Viewers of the live stream would see it. Usually off.')]:[]));
+  const mode=h('div',{style:'display:flex;flex-direction:column;gap:4px'},...[['corner','With scripture & songs (a small timer in the corner)'],['only','Timer only (big, covers the whole screen)']].map(([v,t])=>h('label',{style:'display:flex;gap:8px;align-items:center'},h('input',{type:'radio',name:'tmmode',checked:D.mode===v,onchange:()=>{D.mode=v;keep();draw();}}),t)));
+  const wn=lab('Warn when this much is left',sel([['0','No warning'],['30','30 seconds'],['60','1 minute'],['120','2 minutes'],['300','5 minutes']],String(D.warn),{onchange:e=>{D.warn=+e.target.value;keep();draw();}}));
+  const showsCong=(D.scr||[]).length>0;
+  return[h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Name')),nm,nameChips,h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Length')),len,lenChips,h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Show on')),where,
+   ...(showsCong?[h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'On the church screen')),mode]:[]),wn,pvBox(),
+   h('div',{class:'row',style:'gap:8px;flex-wrap:wrap'},h('button',{class:'btn pri',onclick:()=>{if(tmStart(D)){toast('Timer started.');draw();}}},ico('play'),OP.tm?'Restart with these':'Start timer'),h('button',{class:'btn',disabled:!OP.tm,onclick:()=>{tmStop();draw();}},'Stop'),
+    h('button',{class:'btn',onclick:()=>{S.timers.push({id:uid(),name:D.name,min:D.min,sec:D.sec});save();toast('Added to the run order.');}},ico('plus'),'Add to run order')),
+   h('p',{class:'hint',style:'margin:0'},'The preacher sees the time on the stage display (open it from Presentation display). It turns '+'yellow'+' near the end and red with a minus sign when time is over. The church never sees it unless you tick a church screen.')];};
+ const roTab=()=>{const tot=S.timers.reduce((a,x)=>a+(+x.min||0)*60+(+x.sec||0),0),plan=sch().items.reduce((a,x)=>a+(+x.mins||0),0)*60;
+  const rows=S.timers.length?S.timers.map((x,i)=>h('div',{class:'row',style:'gap:6px;align-items:center'},h('span',{style:'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},(i+1)+'. '+x.name),h('span',{class:'mut',style:'font-variant-numeric:tabular-nums'},tmFmt(x.min*60+x.sec)),
+    h('button',{class:'btn sm',onclick:()=>{Object.assign(D,{name:x.name,min:x.min,sec:x.sec});keep();tmStart(D);draw();}},ico('play'),'Start'),
+    h('button',{class:'btn sm ghost',title:'Move up',disabled:!i,onclick:()=>{const[a]=S.timers.splice(i,1);S.timers.splice(i-1,0,a);save();draw();}},'↑'),h('button',{class:'btn sm ghost',title:'Move down',disabled:i===S.timers.length-1,onclick:()=>{const[a]=S.timers.splice(i,1);S.timers.splice(i+1,0,a);save();draw();}},'↓'),
+    h('button',{class:'btn sm ghost',title:'Remove',onclick:()=>{S.timers.splice(i,1);save();draw();}},'✕'))):[h('span',{class:'hint'},'Nothing here yet. On the Timer tab, press "Add to run order" for each part of the service.')];
+  const over=plan&&tot>plan?Math.round((tot-plan)/60):0;
+  return[h('p',{class:'hint',style:'margin:0'},'The parts of your service with their times. Press Start on each one as you reach it.'),...rows,h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Total')),
+   h('div',null,h('b',null,tmFmt(tot)+' ('+Math.round(tot/60)+' min)'),plan?h('span',{class:'mut'},'  ·  schedule plan '+Math.round(plan/60)+' min'):null,over?h('b',{style:'color:var(--live);margin-left:8px'},over+' min over'):null)];};
+ const lookTab=()=>{const re=()=>{keepL();draw();};
+  return[pvBox(),h('div',{class:'g2',style:'gap:8px'},lab('Font',sel([['','Default'],...Object.keys(FONTS).map(f=>[f,f])],L.font,{onchange:e=>{L.font=e.target.value;re();}})),lab('Size',sel([['s','Small'],['m','Medium'],['l','Large']],L.size,{onchange:e=>{L.size=e.target.value;re();}}))),
+   h('div',{class:'g2',style:'gap:8px'},lab('Text colour',h('input',{type:'color',value:L.color,oninput:e=>{L.color=e.target.value;keepL();}})),lab('Background',h('input',{type:'color',value:L.bg,oninput:e=>{L.bg=e.target.value;keepL();}}))),
+   h('div',{class:'g2',style:'gap:8px'},lab('Warning colour',h('input',{type:'color',value:L.warnC,oninput:e=>{L.warnC=e.target.value;keepL();}})),lab('Over-time colour',h('input',{type:'color',value:L.overC,oninput:e=>{L.overC=e.target.value;keepL();}}))),
+   h('label',{style:'display:flex;gap:8px;align-items:center'},h('input',{type:'checkbox',checked:!!L.transp,onchange:e=>{L.transp=e.target.checked;re();}}),'See-through background'),
+   h('label',{style:'display:flex;gap:8px;align-items:center'},h('input',{type:'checkbox',checked:L.showName!==false,onchange:e=>{L.showName=e.target.checked;re();}}),'Show the name above the time'),
+   lab('Corner on the church screen',sel([['tl','Top left'],['tr','Top right'],['bl','Bottom left'],['br','Bottom right']],L.corner,{onchange:e=>{L.corner=e.target.value;re();}}))];};
+ function draw(){tabs.replaceChildren(...[['timer','Timer'],['run','Run order'],['look','Look']].map(([k,t])=>h('button',{class:'btn sm'+(tab===k?' act':''),onclick:()=>setTab(k)},t)));
+  panel.replaceChildren(...(tab==='timer'?tmTab():tab==='run'?roTab():lookTab()));}
+ draw();
+ modal({title:'Speaker timer',body:h('div',{style:'display:flex;flex-direction:column;gap:10px'},tabs,panel),actions:[h('button',{class:'btn',onclick:e=>e.target.closest('.mback').querySelector('.modal h2 button').click()},'Close')]});}
+/* ---------- live transcript: listen to the preacher and suggest verses (never shows anything by itself) ---------- */
+function findSpokenRefs(text){const w=String(text||'').replace(/[“”"()]/g,' ').split(/\s+/).filter(Boolean),out=[];let i=0;
+ while(i<w.length){let hit=null;for(let n=Math.min(14,w.length-i);n>=2;n--){const r=spokenRef(w.slice(i,i+n).join(' '));if(r&&(!hit||(r.vs&&r.vs.length&&!(hit.r.vs&&hit.r.vs.length))))hit={r,n};if(hit&&hit.r.vs&&hit.r.vs.length)break;}
+  if(hit){out.push(hit.r);i+=hit.n;}else i++;}
+ return out;}
+const refLabel=r=>r.book+' '+r.chapter+(r.vs&&r.vs.length?':'+rangeStr(r.vs):'');
+function trQuote(text){const toks=[...new Set(fold(text).split(/\W+/).filter(w=>w.length>2))];if(toks.length<5)return[];const bid=(S.settings.bibleId in BIBLES)?S.settings.bibleId:'kjv',b=BIBLES[bid];if(!b)return[];const hits=[];
+ for(const[bk,chs]of Object.entries(b.data))for(const[c,vs]of Object.entries(chs))for(const[v,t]of Object.entries(vs)){const vw=new Set(fold(t).split(/\W+/));let k=0;for(const x of toks)if(vw.has(x))k++;const sc=k/toks.length;if(sc>=.7&&k>=4)hits.push({sc,ref:{book:bk,chapter:+c,vs:[+v]},t});}
+ return hits.sort((a,b)=>b.sc-a.sc).slice(0,2);}
+const TR={on:false,chips:[],log:[],last:null,ctx:null,stream:null,proc:null,buf:[],len:0,spk:0,sil:0,sending:0,el:null};
+function trWav(parts,len){const buf=new ArrayBuffer(44+len*2),v=new DataView(buf);const ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};ws(0,'RIFF');v.setUint32(4,36+len*2,true);ws(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,len*2,true);let o=44;for(const p of parts)for(let i=0;i<p.length;i++){const x=Math.max(-1,Math.min(1,p[i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2;}return buf;}
+const TR_PROMPT='A sermon in church. Bible references: John chapter 3 verse 16, Psalm 23, Romans 8:28, First Corinthians 13, Genesis 1:1, Matthew 5, Isaiah 40:31.';
+function trAddText(text){text=String(text||'').trim();if(!text||/^(thank you\.?|thanks\.?|you\.?|bye\.?|\.+)$/i.test(text))return;TR.log.push(text);TR.log=TR.log.slice(-12);
+ const now=Date.now();const add=(r,heard,kind)=>{const label=refLabel(r);if(TR.chips.some(c=>c.label===label&&now-c.t<30000))return;TR.chips.unshift({label,r,heard,kind,t:now});TR.chips=TR.chips.slice(0,6);TR.last={book:r.book,chapter:r.chapter,v:(r.vs&&r.vs[0])||1};};
+ const refs=findSpokenRefs(text);refs.forEach(r=>add(r,text,'ref'));
+ if(!refs.length){if(TR.last&&/\bnext verse\b/i.test(text))add({book:TR.last.book,chapter:TR.last.chapter,vs:[TR.last.v+1]},text,'rel');else if(TR.last&&TR.last.v>1&&/\b(previous|last) verse\b/i.test(text))add({book:TR.last.book,chapter:TR.last.chapter,vs:[TR.last.v-1]},text,'rel');else trQuote(text).forEach(h=>add(h.ref,h.t,'quote'));}
+ trDraw();}
+function trUse(c,live){const v=(c.r.vs&&c.r.vs[0])||1;TR.last={book:c.r.book,chapter:c.r.chapter,v};remoteBible({book:c.r.book,chapter:c.r.chapter,verse:v,ready:!live});if(!live)toast(c.label+' is ready. Press "Show on screen" when you want it up.');}
+function trDraw(){const el=TR.el;if(!el)return;const b=el.querySelector('.trchips'),l=el.querySelector('.trlog');if(!b)return;
+ b.replaceChildren(...(TR.chips.length?TR.chips.map(c=>h('div',{class:'trchip'},h('b',null,c.label,h('small',null,c.kind==='quote'?'Sounds like: '+c.heard:c.kind==='rel'?'Next/previous verse':'Heard: '+c.heard)),h('button',{class:'btn sm',title:'Put it in the Ready box. It does not go on the screen yet.',onclick:()=>trUse(c,false)},'Ready'),h('button',{class:'btn sm pri',title:'Show it on the screen now',onclick:()=>trUse(c,true)},'Show'))):[h('span',{class:'hint'},TR.on?'Listening… when the preacher says a verse, it appears here.':'Press Start to listen.')]));
+ l.textContent=TR.log.join('\n');l.scrollTop=1e6;}
+function trStop(){TR.on=false;try{TR.proc&&TR.proc.disconnect();}catch{}try{TR.ctx&&TR.ctx.close();}catch{}try{TR.stream&&TR.stream.getTracks().forEach(t=>t.stop());}catch{}TR.proc=TR.ctx=TR.stream=null;TR.buf=[];TR.len=0;TR.spk=TR.sil=0;trHead();trDraw();}
+function trHead(){const e=TR.el;if(!e)return;const d=e.querySelector('.trdot'),b=e.querySelector('.trgo');if(d)d.classList.toggle('on',TR.on);if(b){b.textContent=TR.on?'Stop':'Start';b.classList.toggle('pri',!TR.on);}}
+async function trFlush(){const parts=TR.buf,len=TR.len;TR.buf=[];TR.len=0;TR.spk=TR.sil=0;if(!len)return;const st=TR.el&&TR.el.querySelector('.trstat');
+ TR.sending++;if(st)st.textContent='Thinking…';try{const r=await DESK.whTranscribe(trWav(parts,len),{model:S.settings.trModel||'base.en',prompt:TR_PROMPT});if(r&&r.ok){if(r.text)trAddText(r.text);if(st)st.textContent=TR.on?'Listening':'';}else if(st)st.textContent=(r&&r.error)||'Something went wrong';}catch(e){if(st)st.textContent='Something went wrong';}TR.sending--;}
+async function trStart(){if(TR.on)return;const st=TR.el.querySelector('.trstat');
+ try{TR.stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:S.settings.trMic&&S.settings.trMic!=='default'?{exact:S.settings.trMic}:undefined,echoCancellation:false,noiseSuppression:true,autoGainControl:true}});}catch{st.textContent='The microphone could not be opened. Allow it, or pick another one.';return;}
+ TR.ctx=new AudioContext({sampleRate:16000});const src=TR.ctx.createMediaStreamSource(TR.stream);TR.proc=TR.ctx.createScriptProcessor(4096,1,1);const mute=TR.ctx.createGain();mute.gain.value=0;
+ TR.proc.onaudioprocess=e=>{if(!TR.on)return;const d=e.inputBuffer.getChannelData(0),c=new Float32Array(d);let q=0;for(let i=0;i<c.length;i++)q+=c[i]*c[i];const rms=Math.sqrt(q/c.length),dur=c.length/16000;const lv=TR.el&&TR.el.querySelector('.trbar i');if(lv)lv.style.width=Math.min(100,rms*600)+'%';
+  if(rms>.012){TR.spk+=dur;TR.sil=0;}else TR.sil+=dur;
+  TR.buf.push(c);TR.len+=c.length;if(TR.spk===0){while(TR.buf.length>2)TR.len-=TR.buf.shift().length;}
+  if((TR.spk>=1.2&&TR.sil>=.7)||TR.len>=16000*12){if(TR.spk>=.6)trFlush();else{TR.buf=[];TR.len=0;TR.spk=TR.sil=0;}}};
+ src.connect(TR.proc);TR.proc.connect(mute);mute.connect(TR.ctx.destination);TR.on=true;st.textContent='Listening';trHead();trDraw();
+ try{const ms=await listDevices('audioinput');const sl=TR.el.querySelector('.trmic');if(sl&&ms.length)sl.replaceChildren(h('option',{value:'default'},'Default microphone'),...ms.filter(d=>d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications').map((d,i)=>h('option',{value:d.deviceId,selected:d.deviceId===S.settings.trMic},d.label||'Microphone '+(i+1))));}catch{}}
+async function trPanel(){if(!need('transcript'))return;if(TR.el){TR.el.remove();TR.el=null;trStop();return;}
+ const box=h('div',{id:'trpanel',role:'dialog','aria-label':'Live transcript'});TR.el=box;document.body.append(box);
+ const head=h('div',{class:'trh'},h('span',{class:'trdot'}),h('span',{style:'flex:1'},'Live transcript'),h('span',{class:'trstat hint',style:'font-weight:400;margin:0'}),h('button',{class:'btn sm trgo pri',onclick:()=>TR.on?trStop():trStart()},'Start'),h('button',{class:'btn sm ghost','aria-label':'Close',onclick:()=>trPanel()},ico('x')));
+ const body=h('div',{class:'trb'});box.append(head,body);
+ if(!(DESK&&DESK.whStatus)){body.append(h('p',{class:'hint',style:'margin:0'},'The live transcript listens with a speech program that runs on your own computer, so it needs the ZionPro Windows app. Download it from the Download button on this site, then open this again.'));head.querySelector('.trgo').hidden=true;return;}
+ const mdl=S.settings.trModel||'base.en';let st=await DESK.whStatus(mdl);
+ const ready=()=>st.binary&&st.model;
+ const mic=h('select',{class:'field-sm trmic','aria-label':'Microphone',style:'width:100%',onchange:e=>{S.settings.trMic=e.target.value;save();if(TR.on){trStop();trStart();}}},h('option',{value:'default'},'Default microphone'));
+ const build=()=>{body.replaceChildren();
+  if(!ready()){const pg=h('div',{class:'trbar',hidden:true},h('i')),msg=h('div',{class:'hint',style:'margin:0'},'');
+   const m=sel(st.models.map(x=>[x.id,x.label+' · '+x.mb+' MB'+(x.have?' ✓':'')]),mdl,{onchange:e=>{S.settings.trModel=e.target.value;save();DESK.whStatus(e.target.value).then(x=>{st=x;if(ready())build();});}});
+   const go=h('button',{class:'btn pri',onclick:async()=>{go.disabled=true;m.disabled=true;pg.hidden=false;DESK.onWhProg(p=>{pg.firstChild.style.width=Math.round(p.p*100)+'%';msg.textContent=p.step;});const r=await DESK.whInstall(m.value);if(r&&r.ok){st=r.st;S.settings.trModel=m.value;save();build();trStart();}else{msg.textContent=(r&&r.error)||'The download did not finish. Check the internet and try again.';go.disabled=false;m.disabled=false;}}},ico('download'),'Download and set up');
+   body.append(h('p',{style:'margin:0'},'One-time setup: ZionPro downloads a small speech program and a language model to this computer. After that it listens offline.'),lab('Quality',m),go,pg,msg);return;}
+  body.append(mic,h('div',{class:'trbar'},h('i')),h('div',{class:'trchips',style:'display:flex;flex-direction:column;gap:6px'}),h('div',{class:'trlog'}),
+   h('p',{class:'hint',style:'margin:0'},'It only suggests. Nothing goes on the screen until you press Show. Say the book, chapter and verse; “next verse” also works.'));trDraw();};
+ build();if(ready())trStart();}
 function tkDialog(){if(!need('lower'))return;S.tkSaved=S.tkSaved||[];const D=Object.assign({text:'',speed:'medium',size:'m',fg:'#ffffff',bg:'#7a1f24',op:100,font:'',bold:true,mins:0,scr:[1]},S.settings.tkLast||{},OP.tk?{...OP.tk}:{});
  const keep=()=>{const{seq,...r}=D;S.settings.tkLast=r;save();};
  const pv=h('div',{class:'tkprev'});const pl=tkLayer();pv.append(pl.el);let ps=0;const draw=()=>{pl.show({...D,seq:++ps});};
@@ -845,7 +994,7 @@ function ltShow(d){if(!need('lower'))return false;clearTimeout(OP.ltT);let sc=(d
 function ltHide(){clearTimeout(OP.ltT);OP.lt=null;push();ltStatus();}
 function ltStatus(){const e=document.getElementById('ltstat');if(e)e.textContent=OP.lt?'On the screen now: '+((ltTx(OP.lt).find(x=>x&&x.trim())||'(no text)'))+(nScr()>1?' · screen '+(OP.lt.scr||[1]).join(', '):''):'Nothing shown';const b=document.getElementById('lthide');if(b)b.disabled=!OP.lt;}
 function makeScreen({aspect='16:9',fill=false,st=false,hq=false}={}){
- const root=h('div',{class:'screen'});const wrap=h('div',{class:'wrap'});const blk=h('div',{class:'blk'});const ltY=ltLayer(),tkY=tkLayer();root.append(wrap,ltY.el,tkY.el,blk);
+ const root=h('div',{class:'screen'});const wrap=h('div',{class:'wrap'});const blk=h('div',{class:'blk'});const ltY=ltLayer(),tkY=tkLayer(),tmY=tmLayer();root.append(wrap,ltY.el,tkY.el,tmY.el,blk);
  let {W,H}=aspectWH(aspect);const api={el:root,get media(){return wrap.lastChild&&wrap.lastChild._media;},get yt(){return wrap.lastChild&&wrap.lastChild._yt;}};
  const setBox=()=>{wrap.style.width=W+'px';wrap.style.height=H+'px';if(!fill)root.style.aspectRatio=`${W}/${H}`;};
  /* Photos and videos are laid out at the real screen size and counter-scaled, so the net transform is none and the browser draws them at native resolution (sharp, like a plain full-screen player). */
@@ -853,7 +1002,7 @@ function makeScreen({aspect='16:9',fill=false,st=false,hq=false}={}){
  const fit=()=>{const cw=root.clientWidth,ch=root.clientHeight;if(!cw||!ch)return;const s=Math.min(cw/W,ch/H);wrap.style.left=(cw-W)/2+'px';wrap.style.top=(ch-H)/2+'px';wrap.style.transform=`scale(${s})`;[...wrap.children].forEach(l=>l._real&&realLayout(l));$$('.content',wrap).forEach(fitText);};
  setBox();const ro=new ResizeObserver(fit);ro.observe(root);
  api.setAspect=a=>{({W,H}=aspectWH(a));setBox();fit();};
- api.lt=d=>ltY.show(d);api.tk=d=>tkY.show(d);api.black=v=>root.classList.toggle('black',!!v);api.clear=v=>root.classList.toggle('clear',!!v);
+ api.lt=d=>ltY.show(d);api.tk=d=>tkY.show(d);api.tm=d=>tmY.show(d);api.black=v=>root.classList.toggle('black',!!v);api.clear=v=>root.classList.toggle('clear',!!v);
  api.show=(slide,theme,o={})=>{const real=!st&&!!slide&&((slide.kind==='media'&&!!slide.media&&slide.media.type!=='audio')||slide.kind==='input'||slide.kind==='yt');const trans=st?'none':real?'fade':(o.trans||theme.trans||'fade'),ms=o.ms??theme.ms??400;
   const ytC=(l,f,a)=>{try{l._yt.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a||[]}),'*');}catch{}};
   const killNow=l=>{l._cleanup&&l._cleanup();if(l._media){try{l._media.pause();l._media.src='';}catch{}}l.remove();};
@@ -973,8 +1122,14 @@ const STARTER=new Set(),CHFULL=new Set(),CHTRIED=new Set();let FETCHK={},fkT=0;
 for(const[k,v]of Object.entries(KJV_RAW)){const m=k.match(/^(.+) (\d+)$/);(BIBLES.kjv.data[m[1]]=BIBLES.kjv.data[m[1]]||{})[m[2]]=v;STARTER.add(m[1]+'|'+m[2]);}
 function chapterOf(bid,book,ch){const b=BIBLES[bid];return b&&b.data[book]&&b.data[book][ch]||null;}
 async function loadBibles(){for(const m of S.bibles){if(m.builtin){try{const d=await kvGet('b:'+m.id);if(d){FETCHK=d;for(const bk in d)for(const c in d[bk]){(BIBLES.kjv.data[bk]=BIBLES.kjv.data[bk]||{})[c]=d[bk][c];CHFULL.add('kjv|'+bk+'|'+c);}}}catch{}continue;}if(m.bundled){BIBLES[m.id]=BIBLES[m.id]||{name:m.name,abbr:m.abbr,data:{}};continue;}const d=await kvGet('b:'+m.id);BIBLES[m.id]={name:m.name,abbr:m.abbr,data:d||{},online:m.online};}}
+let OPTB=[];const SITE_BASE='https://zionpro.ambolajide.com.ng/';
+async function bibleDownload(o){let data;try{if(DESK&&DESK.fetchJson)data=await DESK.fetchJson(SITE_BASE+o.file);else{const r=await fetch(o.file);if(!r.ok)throw 0;data=await r.json();}}catch{throw new Error('The download did not finish. Check the internet and try again.');}
+ if(!data||typeof data!=='object'||Object.keys(data).length<60)throw new Error('That file looks incomplete. Try again.');
+ BIBLES[o.id]={name:o.name,abbr:o.abbr,data,loaded:true};if(!S.bibles.some(x=>x.id===o.id))S.bibles.push({id:o.id,name:o.name,abbr:o.abbr,lang:o.lang||'',dl:true});await kvSet('b:'+o.id,data);save();}
 async function syncBundled(){try{const r=await fetch('bibles/index.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json();let ch=false;
- for(const b of j.bibles||[]){if(!b.id||!b.file)continue;const m=S.bibles.find(x=>x.id===b.id);const meta={id:b.id,name:b.name||b.id,abbr:b.abbr||b.id.toUpperCase(),lang:b.lang||'',bundled:true,file:b.file};
+ OPTB=(j.bibles||[]).filter(b=>b.optional&&b.id&&b.file);
+ for(const b of j.bibles||[]){if(!b.id||!b.file)continue;const m=S.bibles.find(x=>x.id===b.id);
+  if(b.optional){if(m&&m.bundled){S.bibles=S.bibles.filter(x=>x!==m);delete BIBLES[b.id];if(S.settings.bibleId===b.id)S.settings.bibleId='kjv';ch=true;}continue;}const meta={id:b.id,name:b.name||b.id,abbr:b.abbr||b.id.toUpperCase(),lang:b.lang||'',bundled:true,file:b.file};
   if(!m){S.bibles.push(meta);ch=true;}else if(m.bundled)Object.assign(m,meta);BIBLES[b.id]=BIBLES[b.id]||{name:meta.name,abbr:meta.abbr,data:{}};}
  if(ch)save();}catch(e){}}
 async function ensureBible(id){const m=S.bibles.find(x=>x.id===id);if(!m||!m.bundled)return;const B=BIBLES[id];if(B&&B.loaded)return;
@@ -1512,13 +1667,14 @@ function bootDisplay(){const de=document.documentElement;de.classList.add('dm');
  document.addEventListener('audio-locked',()=>{if(!IS_STRM)send({type:'dstat',locked:true});});
  const apply=m=>{
   if(m.type==='sub'){drawSub(m);return;}
-  if(m.type==='state'){drawSub(m.sub);scr.setAspect(m.aspect||'16:9');scr.lt(m.lt&&ltHas(m.lt,OUTN)?m.lt:null);scr.tk(m.tk&&tkHas(m.tk,OUTN)?m.tk:null);
+  if(m.type==='state'){drawSub(m.sub);scr.setAspect(m.aspect||'16:9');scr.lt(m.lt&&ltHas(m.lt,OUTN)?m.lt:null);scr.tk(m.tk&&tkHas(m.tk,OUTN)?m.tk:null);scr.tm(m.tm&&tmHas(m.tm,OUTN)?m.tm:null);
    let live=m.live,black=m.black,clear=m.clear;isOwn=false;
    if(OUTN>1){const o=(m.outs||{})[OUTN];if(o){black=o.black;clear=o.clear;if(!o.follow){live=o.live;isOwn=true;}}}
    if(live){if(live.seq!==seq){seq=live.seq;curTheme=live.theme;scr.show(live.slide,live.theme,{trans:live.trans||(m.live&&m.live.trans),ms:live.ms});if(OUTN>1&&!isOwn)scr.el.querySelectorAll('video,audio').forEach(v=>{v.muted=true;v._forceMute=true;});}standby.classList.add('hide');}
    else if(seq!==null){seq=null;scr.show(null,{bg:{type:'color',c1:'#000'}},{trans:'fade',ms:300});}
    const wantB=(OUTN===1&&live&&live.bgm)||'';if(bgmEl)bgmEl.volume=clamp(live&&live.bgmVol!=null?+live.bgmVol:1,0,1);if(wantB!==curB){curB=wantB;if(bgmEl){bgmEl.pause();bgmEl.remove();bgmEl=null;}if(wantB){const a=h('audio',{loop:true});a.volume=clamp(live&&live.bgmVol!=null?+live.bgmVol:1,0,1);bgmEl=a;document.body.append(a);mediaURL(wantB).then(u=>{if(u&&curB===wantB){a.src=u;a.play().catch(()=>document.dispatchEvent(new CustomEvent('audio-locked')));}});}}
    scr.black(black);scr.clear(clear);if(IS_STRM)scr.el.classList.toggle('sx',!live||!!clear||!!(m.strm&&m.strm.cam));}
+  else if(m.type==='tm'){scr.tm(m.tm&&tmHas(m.tm,OUTN)?m.tm:null);}
   else if(m.type==='vctl'&&scr.yt&&OUTN===1){const y=scr.yt,c=(f,a)=>{try{y.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a||[]}),'*');}catch{}};if(m.action==='play')c('playVideo');else if(m.action==='pause')c('pauseVideo');else if(m.action==='restart'){c('seekTo',[0,true]);c('playVideo');}else if(m.action==='mute')c('mute');else if(m.action==='unmute')c('unMute');else if(m.action==='seek')c('seekTo',[m.t,true]);else if(m.action==='vol')c('setVolume',[Math.round(m.v*100)]);}
   else if(m.type==='vctl'){const v=scr.media||(OUTN===1?bgmEl:null);if(!v||(OUTN>1&&isOwn))return;try{if(m.action==='play')v.play();else if(m.action==='pause')v.pause();else if(m.action==='restart'){v.currentTime=0;v.play();}else if(m.action==='mute')v.muted=true;else if(m.action==='unmute')v.muted=false;else if(m.action==='seek')v.currentTime=m.t;else if(m.action==='vol')v.volume=clamp(m.v,0,1);}catch{}}
   else if(m.type==='vstate'&&OUTN>1){VSYNC.vs=m;VSYNC.at=Date.now();const v=scr.media;if(v&&!m.yt&&(!m.mid||!v._mid||m.mid===v._mid)&&v.readyState>0){try{if(Math.abs(v.currentTime-m.t)>.8)v.currentTime=m.t+(m.paused?0:.15);if(m.paused&&!v.paused)v.pause();else if(!m.paused&&v.paused)v.play().catch(()=>{});}catch{}}}
@@ -1782,10 +1938,10 @@ function bootRemote(){document.documentElement.classList.add('rm');document.titl
 /* ---------- stage display for the worship leader ---------- */
 function bootStage(){const de=document.documentElement;de.classList.add('sm');document.title='ZionPro stage';const root=$('#stage');root.classList.remove('hide');
  let sc=1;try{sc=+localStorage.getItem('zionpro.stagescale')||1;}catch{}
- const ttl=h('span',{class:'ttl'},'ZionPro stage'),lbl=h('span'),al=h('span',{class:'st-al',hidden:true}),clk=h('span',{class:'st-clk'}),clock=h('span',{class:'st-clock'});
+ const ttl=h('span',{class:'ttl'},'ZionPro stage'),lbl=h('span'),al=h('span',{class:'st-al',hidden:true}),tmE=h('span',{class:'st-tm',hidden:true}),clk=h('span',{class:'st-clk'}),clock=h('span',{class:'st-clock'});
  const curTxt=h('div',{class:'st-txt'}),curBox=h('div',{class:'st-box'},curTxt),nxTxt=h('div',{class:'st-txt'}),nxBox=h('div',{class:'st-box'},nxTxt),nxLbl=h('div',{class:'st-lbl'},'Next');
  const notes=h('div',{class:'st-notes',hidden:true});
- root.append(h('div',{class:'st-hd'},ttl,lbl,al,clk,clock),h('div',{class:'st-sec st-cur'},h('div',{class:'st-lbl'},'Now'),curBox),h('div',{class:'st-sec st-nx'},nxLbl,nxBox),notes);
+ root.append(h('div',{class:'st-hd'},ttl,lbl,al,tmE,clk,clock),h('div',{class:'st-sec st-cur'},h('div',{class:'st-lbl'},'Now'),curBox),h('div',{class:'st-sec st-nx'},nxLbl,nxBox),notes);
  const fit=()=>{for(const[box,t,base]of[[curBox,curTxt,11],[nxBox,nxTxt,6.5]]){let fs=base*sc*innerHeight/100;t.style.fontSize=fs+'px';let n=0;while((box.scrollHeight>box.clientHeight+1||t.scrollWidth>Math.min(box.clientWidth,innerWidth-60)+1)&&fs>14&&n++<60){fs*=.94;t.style.fontSize=fs+'px';}}};
  let iv=null,m=null;
  const show=()=>{const lv=m&&m.live;ttl.textContent=lv?lv.title:'Nothing live';lbl.textContent=lv?[lv.label,lv.pos,lv.key?'Key of '+lv.key:''].filter(Boolean).join('  '):'';
@@ -1794,7 +1950,8 @@ function bootStage(){const de=document.documentElement;de.classList.add('sm');do
   const nx=m&&m.next;nxLbl.textContent='Next'+(nx&&nx.title?' · '+nx.title+(nx.label&&nx.label!==nx.title?' · '+nx.label:''):'');nxTxt.textContent=nx?(nx.chords||nx.text):'End of service';nxTxt.classList.toggle('mono',!!(nx&&nx.chords));
   const nt=m&&m.notes;notes.hidden=!nt;notes.textContent=nt?'Notes: '+nt:'';fit();};
  const drawClk=()=>{const c=m&&m.clk;if(!c||!c.is){clk.textContent='';clk.classList.remove('over');return;}const f=x=>fmtT(Math.max(0,x)/1000);const it=Date.now()-c.is;let t='Item '+f(it)+(c.im?' / '+c.im+':00':'');if(c.ss)t+='  ·  Service '+f(Date.now()-c.ss)+(c.tm?' / '+c.tm+':00':'');clk.textContent=t;clk.classList.toggle('over',!!(c.im&&it>c.im*60000));};
- const on=e=>{if(e.type==='stage'){m=e;show();drawClk();}};CH&&(CH.onmessage=ev=>on(ev.data));setInterval(drawClk,1000);
+ let tmS=null;const setTm=q=>{tmS=q?{...q,_r:performance.now()}:null;drawTm();};const drawTm=()=>{if(!tmS){tmE.hidden=true;return;}const l=tmLeftSn(tmS);tmE.hidden=false;tmE.textContent=(tmS.name?tmS.name+'  ':'')+tmFmt(l);tmE.style.color=tmColor(tmS,l);};setInterval(drawTm,250);
+ const on=e=>{if(e.type==='stage'){m=e;setTm(e.tm);show();drawClk();}else if(e.type==='tm'){setTm(e.tm&&e.tm.stage?e.tm:null);}};CH&&(CH.onmessage=ev=>on(ev.data));setInterval(drawClk,1000);
  addEventListener('resize',fit);addEventListener('keydown',e=>{const k=e.key;if(k==='+'||k==='='){sc=Math.min(2,sc+.1);}else if(k==='-'){sc=Math.max(.4,sc-.1);}else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():de.requestFullscreen&&de.requestFullscreen().catch(()=>{});return;}else return;try{localStorage.setItem('zionpro.stagescale',sc);}catch{}fit();});
  addEventListener('dblclick',()=>{document.fullscreenElement?document.exitFullscreen():de.requestFullscreen&&de.requestFullscreen().catch(()=>{});});
  const tick=()=>{clock.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});send({type:'sb'});};tick();setInterval(tick,2000);
@@ -1865,7 +2022,7 @@ function timerEnd(sl){const now=Date.now();if(sl.mode==='until'&&sl.time){const[
 function slidePlain(sl){if(!sl)return'';if(sl.kind==='title')return[sl.title,sl.body].filter(Boolean).join('\n');if(sl.kind==='design')return(sl.els||[]).filter(e=>e.t==='text'||e.t==='pp').map(e=>e.text||'').filter(Boolean).join('\n');if(sl.kind==='media')return'['+sl.media.type+'] '+sl.media.name;if(sl.kind==='input')return'[camera] '+((sl.input||{}).label||'');if(sl.kind==='yt')return'[YouTube] '+(sl.label||'');if(sl.kind==='timer')return sl.title||'Countdown';return sl.text||'';}
 function pushStage(){if(!CH||!has('stage'))return;const lv=OP.live;const np=lv?succ(lv):OP.ready;const mk=p=>{if(!p)return null;const it=itemById(p.itemId),sl=slidesOf(p.itemId)[p.idx];return sl?{title:it?itemTitle(it):'',label:(sl.label||'')+(sl.part?' ('+sl.part+')':''),text:slidePlain(sl),chords:S.settings.stageChords!==false&&sl.chords?chordSheet(sl.chords):''}:null;};
  let live=null;if(lv){const it=itemById(lv.itemId);const n=slidesOf(lv.itemId).length;live={title:it?itemTitle(it):'',label:(lv.slide.label||'')+(lv.slide.part?' ('+lv.slide.part+')':''),pos:`${lv.idx+1}/${n||'?'}`,text:slidePlain(lv.slide),end:lv.slide.end||0,endText:lv.slide.endText||'',key:lv.slide.key||'',chords:S.settings.stageChords!==false&&lv.slide.chords?chordSheet(lv.slide.chords):''};}
- send({type:'stage',live,next:mk(np),notes:((lv&&itemById(lv.itemId))||{}).notes||'',black:OP.black,clear:OP.clear,clk:clockInfo()});}
+ send({type:'stage',tm:(()=>{const q=tmSnap();return q&&q.stage?q:null;})(),live,next:mk(np),notes:((lv&&itemById(lv.itemId))||{}).notes||'',black:OP.black,clear:OP.clear,clk:clockInfo()});}
 /* A picture of exactly what is on the screen, drawn here with this computer's own fonts, so the phone preview looks the same */
 let snapT=0,snapBusy=false,snapCss=null;
 function snapSoon(){if(!OP.remoteAt||Date.now()-OP.remoteAt>6e5||OP.snapOff)return;clearTimeout(snapT);snapT=setTimeout(snapLive,350);}
@@ -1888,7 +2045,7 @@ async function snapLive(){const lv=OP.live;if(!lv||snapBusy||lv.seq===OP.snapSeq
  finally{if(host)host.remove();snapBusy=false;if(OP.live&&OP.live.seq!==OP.snapSeq&&!OP.snapOff)snapSoon();}}
 const strmView=()=>{try{return{cam:!!STREAM.cam};}catch{return{cam:false};}};
 function push(){snapSoon();pushStage();const live=OP.live;const outs={};for(const n of[2,3]){const o=OP.outs[n];outs[n]={follow:o.follow,black:o.black,clear:o.clear,live:o.live?{...o.live,trans:S.settings.trans||undefined}:null};}
- send({type:'state',aspect:S.settings.aspect,live:live?{seq:live.seq,slide:live.slide,theme:live.theme,bgm:live.bgm||'',bgmVol:live.bgmVol??1,trans:S.settings.trans||undefined}:null,black:OP.black,clear:OP.clear,outs,sub:OP.sub?{text:OP.sub.text,size:ICFG().size,pos:ICFG().pos}:null,lt:OP.lt||null,tk:OP.tk||null,strm:strmView()});try{if(typeof liveScr!=='undefined'&&liveScr&&liveScr.lt){liveScr.lt(OP.lt&&ltHas(OP.lt,1)?OP.lt:null);liveScr.tk&&liveScr.tk(OP.tk&&tkHas(OP.tk,1)?OP.tk:null);}}catch{}pushRemote();pushFollowSoon();}
+ send({type:'state',aspect:S.settings.aspect,live:live?{seq:live.seq,slide:live.slide,theme:live.theme,bgm:live.bgm||'',bgmVol:live.bgmVol??1,trans:S.settings.trans||undefined}:null,black:OP.black,clear:OP.clear,outs,sub:OP.sub?{text:OP.sub.text,size:ICFG().size,pos:ICFG().pos}:null,lt:OP.lt||null,tk:OP.tk||null,tm:tmSnap(),strm:strmView()});try{if(typeof liveScr!=='undefined'&&liveScr&&liveScr.lt){liveScr.tm&&liveScr.tm((()=>{const q=tmSnap();return q&&(q.scr||[]).includes(1)?q:null;})());liveScr.lt(OP.lt&&ltHas(OP.lt,1)?OP.lt:null);liveScr.tk&&liveScr.tk(OP.tk&&tkHas(OP.tk,1)?OP.tk:null);}}catch{}pushRemote();pushFollowSoon();}
 function slideText(sl){return sl?(sl.title||sl.label||'')+(sl.kind==='text'&&sl.text?' – '+sl.text.split('\n')[0]:''):'';}
 let PRT=0;const pushRemoteSoon=()=>{clearTimeout(PRT);PRT=setTimeout(pushRemote,150);};
 function clockInfo(){const its=sch().items;const li=OP.live&&itemById(OP.live.itemId);return{is:OP.itemStart||0,ss:OP.svcStart||0,im:(li&&li.mins)||0,tm:its.reduce((a,x)=>a+(+x.mins||0),0)};}
@@ -2006,11 +2163,11 @@ if(!$('#mirrorbar')){document.body.append(h('div',{id:'mirrorbar',style:'positio
  top.append(h('div',{class:'brand'},h('b'),'ZionPro'),
   mk('File',()=>[{label:'Worship Prelude…',fn:()=>preludeDialog()},'-',{label:'New schedule',fn:()=>newSchedule()},{label:'Duplicate schedule',fn:()=>dupSchedule(sch().id)},{label:'Schedule details (date, notes)…',fn:()=>scheduleDetails(sch().id)},{label:'Service calendar…',fn:calendarDialog},{label:'Save schedule as template',fn:()=>saveTemplate()},'-',{label:'Team',sub:[{label:'Team work on the service…',fn:()=>teamDialog()},{label:'Join a team…',fn:()=>teamJoinDialog()}]}]),
   mk('Edit',()=>[{label:'Undo'+(HIST.undo.length?'':' (nothing to undo)'),kbd:'Ctrl+Z',fn:undo},{label:'Redo'+(HIST.redo.length?'':' (nothing to redo)'),kbd:'Ctrl+Y',fn:redo},'-',{label:'Add title slide',fn:()=>addTextItem()},{label:'Add countdown timer',fn:()=>editItem({id:uid(),type:'timer',title:'Service starts in',mode:'duration',minutes:10,time:'09:00',endText:'Welcome'},true)},{label:'Add sermon outline and private notes',fn:()=>editItem({id:uid(),type:'sermon',title:'',preacher:'',points:'',reveal:true},true)},'-',{label:'Edit selected item',fn:()=>OP.ready&&editItem(itemById(OP.ready.itemId))},{label:'Background picture or video for selected item…',fn:()=>bgDialog()},{label:'Duplicate selected item',fn:()=>OP.ready&&dupItem(OP.ready.itemId)},{label:'Remove selected item',fn:()=>OP.ready&&removeItem(OP.ready.itemId)}]),
-  mk('View',()=>[{label:LM?'Exit Live Mode':'Live Mode (clean view for the service)',fn:()=>setLiveMode(!LM)},{label:'Scrolling bar',sub:[{label:'Scrolling bar at the bottom…',fn:()=>tkDialog()},{label:'Stop the scrolling bar',fn:()=>tkHide()}]},{label:'Reset panel sizes',fn:()=>colReset()},'-',{label:'Dark theme',fn:()=>setUI('dark')},{label:'Light theme',fn:()=>setUI('light')},{label:'Follow system theme',fn:()=>setUI('system')},'-',{label:'Operator full screen',fn:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})},'-',{label:'Text size: Small',fn:()=>setZoom(.85)},{label:'Text size: Normal',fn:()=>setZoom(1)},{label:'Text size: Large',fn:()=>setZoom(1.12)},{label:'Text size: Extra large',fn:()=>setZoom(1.25)}]),
+  mk('View',()=>[{label:LM?'Exit Live Mode':'Live Mode (clean view for the service)',fn:()=>setLiveMode(!LM)},{label:'Speaker timer…',fn:()=>tmDialog()},{label:'Live transcript (find verses by listening)…',fn:()=>trPanel()},{label:'Scrolling bar',sub:[{label:'Scrolling bar at the bottom…',fn:()=>tkDialog()},{label:'Stop the scrolling bar',fn:()=>tkHide()}]},{label:'Reset panel sizes',fn:()=>colReset()},'-',{label:'Dark theme',fn:()=>setUI('dark')},{label:'Light theme',fn:()=>setUI('light')},{label:'Follow system theme',fn:()=>setUI('system')},'-',{label:'Operator full screen',fn:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})},'-',{label:'Text size: Small',fn:()=>setZoom(.85)},{label:'Text size: Normal',fn:()=>setZoom(1)},{label:'Text size: Large',fn:()=>setZoom(1.12)},{label:'Text size: Extra large',fn:()=>setZoom(1.25)}]),
   mk('Library',()=>[{label:'New song…',fn:()=>songEditor()},{label:'New custom slide…',fn:()=>designer()},{label:'Bible translations…',fn:bibleManager},{label:'CCLI usage report…',fn:usageDialog},'-',{label:'Find lyrics online…',fn:lyricsDialog},{label:'Import songs…',fn:importSongs},{label:'Import media…',fn:()=>importMediaFiles()},{label:'Import PowerPoint (.pptx)…',fn:async()=>{const f=(await pickFile('.pptx'))[0];if(f)pptxDialog(f);}},{label:'Import PDF…',fn:async()=>{const f=(await pickFile('.pdf,application/pdf'))[0];if(f)pdfImportDialog(f);}},{label:'Restore from backup…',fn:restoreBackup},'-',{label:'Export songs…',fn:exportSongs},{label:'Export slides as PDF…',fn:pdfExportDialog},{label:'Backup everything…',fn:backupDialog}]),
   mk(STREAM_ENABLED?'Stream & TV':'ZionPro TV',()=>[...(STREAM_ENABLED?[{label:'Go live: camera, slides and scriptures…',fn:streamDialog},{label:'Add camera or capture card to schedule…',fn:addCameraDialog},...(DESK?[]:[{label:'Helper setup…',fn:streamHelp}]),'-']:[]),{label:'Go live on ZionPro TV…',fn:()=>tvDialog()}]),
   mk('Settings',()=>[{label:'Presentation settings…',fn:settingsDialog},{label:'Slide templates…',fn:templateGallery},{label:'Themes…',fn:themeManager},{label:'Presentation display…',fn:displayDialog},...(DESK?[]:[{label:'Install ZionPro as an app…',fn:installApp}]),{label:'Cloud sync (shared folder)…',fn:syncDialog},{label:'Remote control…',fn:remoteDialog},{label:'Follow-along on phones…',fn:followDialog},{label:'Interpreter subtitles…',fn:interpDialog},{label:'Prayer requests and questions…',fn:inboxDialog},{label:'Giving slide…',fn:givingDialog},{label:'Livestream text overlay…',fn:overlayDialog},{label:'Restart the service clock',fn:()=>{OP.svcStart=OP.live?Date.now():0;OP.itemStart=OP.live?Date.now():0;push();toast('Service clock restarted');}}]),
-  mk('Help',()=>[...(!DESK&&DESKTOP_URL?[{label:'Download the Windows app',fn:()=>window.open(DESKTOP_URL,'_blank')},'-']:[]),{label:'Keyboard shortcuts',kbd:'?',fn:helpDialog},{label:'Licence and upgrade…',fn:licenceDialog},{label:'Quick tour (5 steps)',fn:()=>startTour(0)},{label:'Getting started',fn:guideDialog},'-',{label:'Check for updates…',fn:()=>DESK&&DESK.checkUpdates?DESK.checkUpdates():webCheckUpdate()},{label:'About ZionPro · version '+(DESK?(window._dv||APP_VER):APP_VER),fn:()=>toast('ZionPro version '+(DESK?(window._dv||APP_VER):APP_VER))}]),
+  mk('Help',()=>[...(!DESK&&DESKTOP_URL?[{label:'Download the Windows app',fn:()=>window.open(DESKTOP_URL,'_blank')},'-']:[]),{label:'Keyboard shortcuts',kbd:'?',fn:helpDialog},{label:'Licence and upgrade…',fn:licenceDialog},{label:'Quick tour (5 steps)',fn:()=>startTour(0)},{label:'Getting started',fn:guideDialog},'-',{label:'Check for updates…',fn:()=>DESK&&DESK.checkUpdates?DESK.checkUpdates():webCheckUpdate()},{label:'About, copyright and credits · version '+(DESK?(window._dv||APP_VER):APP_VER),fn:aboutDialog}]),
   h('button',{class:'btn lmbtn',id:'lmbtn',title:'Live Mode: a clean view for use during the service',onclick:()=>setLiveMode(!LM)},ico('monitor'),h('span',null,LM?'Live Mode: on':'Live Mode')),
   h('div',{class:'search'},ico('search'),inp,res),h('span',{class:'pill',id:'ptier',style:'cursor:pointer',title:'Your plan. Click for the licence and upgrade options.',onclick:licenceDialog},h('span',{class:'dot'}),h('span',null,'Free')),h('span',{class:'pill live',id:'ptv',hidden:true,style:'cursor:pointer',title:'You are live on ZionPro TV. Click to manage it.',onclick:()=>tvDialog()},h('span',{class:'dot'}),h('span',null,'ZionPro TV live')),h('span',{class:'pill',id:'psave',title:'Everything you change is saved automatically on this computer'},h('span',{class:'dot'}),h('span',null,'Autosave on')),h('span',{class:'pill',id:'pdisp'},h('span',{class:'dot'}),h('span',null,'No display')),h('span',{class:'pill',id:'plive'},h('span',{class:'dot'}),h('span',null,'Standby')),h('span',{class:'pill hide',id:'psub',style:'cursor:pointer',title:'A subtitle is on the screen. Click to remove it.',onclick:()=>setSub('')},h('span',{class:'dot live'}),h('span',null,'Subtitle')),h('span',{class:'pill hide',id:'pinbox',style:'cursor:pointer',title:'Prayer requests and questions from phones',onclick:inboxDialog},h('span',{class:'dot ok'}),h('span',null,'Requests 0')),h('span',{class:'pill hide',id:'pstream',style:'cursor:pointer',title:'Open the live stream window',onclick:streamDialog},h('span',{class:'dot'}),h('span',null,'Streaming')));}
  const connected=Date.now()-OP.lastHb<4500;try{licPill();}catch{}const pd=$('#pdisp');pd.classList.toggle('ok',connected);pd.lastChild.textContent=connected?(OP.dispFs?'Display: full screen':'Display connected'):'No display';
@@ -2021,8 +2178,8 @@ const LIC_URL='https://licence.ambolajide.com.ng';
 const LIC_PUB={"kty":"EC","x":"ixsel0bc2UpKl96TzcJoJq7NsTgNujlimfcSmNX8sZw","y":"bFy4R7xZ3jfpU9_hlMGVCWE3bpSOlnjm7CHPEx1u5ok","crv":"P-256"};
 const LIC_FALLBACK_LEGACY_UNTIL=Date.parse('2027-03-31T23:59:59');
 const TIERS={free:0,pro:1,premium:2};
-const FEATURE_TIER={team:'pro',lower:'pro',remote:'pro',screens:'pro',stage:'pro',slideimport:'pro',templates:'pro',backgrounds:'pro',youtube:'pro',music:'pro',cloud:'pro',follow:'pro',ccli:'pro',tv:'pro',prelude:'pro',interp:'pro',prayer:'pro',giving:'pro',ai:'pro',stream:'pro'};
-const FEATURE_NAME={team:'Team work on the service',lower:'Lower thirds',remote:'The phone remote',screens:'More than one screen',stage:'The stage display',slideimport:'PowerPoint and PDF import',templates:'All slide templates',backgrounds:'All built-in backgrounds',youtube:'YouTube videos',music:'The music player',cloud:'Cloud backup',follow:'Follow-along on phones',ccli:'CCLI reports',tv:'ZionPro TV (live to the world)',prelude:'The Worship Prelude',interp:'Interpreter subtitles',prayer:'Prayer requests and questions',giving:'The giving slide',ai:'AI helpers',stream:'Live streaming to YouTube and Facebook'};
+const FEATURE_TIER={team:'pro',lower:'pro',remote:'pro',screens:'pro',stage:'pro',slideimport:'pro',templates:'pro',backgrounds:'pro',youtube:'pro',music:'pro',cloud:'pro',follow:'pro',ccli:'pro',tv:'pro',prelude:'pro',interp:'pro',prayer:'pro',giving:'pro',ai:'pro',stream:'pro',timer:'pro',transcript:'pro'};
+const FEATURE_NAME={transcript:'The live transcript',timer:'The speaker timer',team:'Team work on the service',lower:'Lower thirds',remote:'The phone remote',screens:'More than one screen',stage:'The stage display',slideimport:'PowerPoint and PDF import',templates:'All slide templates',backgrounds:'All built-in backgrounds',youtube:'YouTube videos',music:'The music player',cloud:'Cloud backup',follow:'Follow-along on phones',ccli:'CCLI reports',tv:'ZionPro TV (live to the world)',prelude:'The Worship Prelude',interp:'Interpreter subtitles',prayer:'Prayer requests and questions',giving:'The giving slide',ai:'AI helpers',stream:'Live streaming to YouTube and Facebook'};
 const LIC_LEGACY=(()=>{try{let v=localStorage.getItem('zionpro.legacy');if(v===null){v=localStorage.getItem('zionpro.seen')?'1':'0';localStorage.setItem('zionpro.legacy',v);}return v==='1';}catch{return false;}})();
 const LIC={tier:(LIC_LEGACY&&Date.now()<LIC_FALLBACK_LEGACY_UNTIL)?'pro':'free',until:(LIC_LEGACY&&Date.now()<LIC_FALLBACK_LEGACY_UNTIL)?LIC_FALLBACK_LEGACY_UNTIL:0,checked:0,payload:null,err:'',id:''};
 let LIC_KEY=null;LIC.seen=0;LIC.trial=false;LIC.trialAvail=false;LIC.trialDays=0;LIC.wa='';
@@ -2487,9 +2644,9 @@ function renderBar(){const b=$('#bar');const btn=(label,icon,fn,cls,title)=>h('b
   bk=btn('Black screen','square',toggleBlack,blk?'act':'','Make the screen black (B). Press again to bring the words back.'),cl=btn('Hide text','eyeoff',toggleClear,clr?'act':'','Hide the words but keep the background (C)'),
   st=btn(nScr()>1?'Start screens':'Open projector screen','monitor',startScreens,'',nScr()>1?'Open a display window on each projector screen':'Open the display window on the projector screen');
  const lmx=LM?[btn('Exit Live Mode','x',()=>setLiveMode(false),'exitlive','Go back to the full screen with the library')]:[];
- if(LM){b.replaceChildren(go,pv,nx,h('span',{class:'sep'}),...screenChips(),bk,cl,h('span',{class:'sep'}),st,...streamBarBtns(),stat,...lmx);return;}
+ if(LM){b.replaceChildren(go,pv,nx,h('span',{class:'sep'}),...screenChips(),bk,cl,h('span',{class:'sep'}),st,...tmBarBtns(),...streamBarBtns(),stat,...lmx);return;}
  b.replaceChildren(go,pv,nx,h('span',{class:'sep'}),...screenChips(),bk,cl,h('span',{class:'sep'}),
-  btn('','prev',()=>jumpItem(-1),'','Previous schedule item (Ctrl+←)'),btn('','next',()=>jumpItem(1),'','Next schedule item (Ctrl+→)'),h('span',{class:'sep'}),btn('Music','vol',musicPanel,MUS.a&&!MUS.a.paused?'act':'','Background music player'),st,...streamBarBtns(),btn('','sliders',displayDialog,'','Display settings, choose a screen, install the app'),stat);
+  btn('','prev',()=>jumpItem(-1),'','Previous schedule item (Ctrl+←)'),btn('','next',()=>jumpItem(1),'','Next schedule item (Ctrl+→)'),h('span',{class:'sep'}),btn('Music','vol',musicPanel,MUS.a&&!MUS.a.paused?'act':'','Background music player'),st,...tmBarBtns(),...streamBarBtns(),btn('','sliders',displayDialog,'','Display settings, choose a screen, install the app'),stat);
 }
 /* ---------- messages from display / remote ---------- */
 async function relayUpload(id){const pin=encodeURIComponent(RELAYPIN()||'');if(!/^[\w-]+$/.test(id))return;try{const q=`/media?id=${id}&pin=${pin}`;const hd=await fetch(q,{method:'HEAD'});if(!hd.ok){const b=await mediaBlob(id);if(!b)return;await fetch(q+'&type='+encodeURIComponent(b.type||'application/octet-stream'),{method:'POST',body:b});}send({type:'media-url',id});}catch{}}
@@ -2768,13 +2925,33 @@ function designer(id){const ex=id&&S.slides.find(s=>s.id===id);const {W,H}=aspec
  if(!ex&&!d.els.length)applyTpl('Welcome');else redraw();
  box.tabIndex=0;box.addEventListener('keydown',e=>{const el=get();if(!el)return;if(e.key==='Delete'||e.key==='Backspace'){d.els=d.els.filter(x=>x!==el);selId=null;redraw();}const st=e.shiftKey?50:10;if(e.key==='ArrowLeft')el.x-=st;if(e.key==='ArrowRight')el.x+=st;if(e.key==='ArrowUp')el.y-=st;if(e.key==='ArrowDown')el.y+=st;if(e.key.startsWith('Arrow')){e.preventDefault();redraw();}});}
 
+/* ---------- About, copyright and Bible acknowledgements ---------- */
+const BIBLE_CREDITS={kjv:['King James Version (KJV)','Public domain.'],
+ niv:['New International Version (NIV)','Holy Bible, New International Version®, NIV® Copyright ©1973, 1978, 1984, 2011 by Biblica, Inc.® All rights reserved worldwide.'],
+ esv:['English Standard Version (ESV)','The Holy Bible, English Standard Version® (ESV®), © 2001 by Crossway, a publishing ministry of Good News Publishers. All rights reserved.'],
+ nlt:['New Living Translation (NLT)','Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Foundation. All rights reserved.'],
+ nasb:['New American Standard Bible (NASB)','New American Standard Bible®, Copyright © 1960, 1971, 1977, 1995, 2020 by The Lockman Foundation. All rights reserved.'],
+ nkjv:['New King James Version (NKJV)','Scripture taken from the New King James Version®. Copyright © 1982 by Thomas Nelson. All rights reserved.'],
+ web:['World English Bible (WEB)','Public domain.'],bbe:['Bible in Basic English (BBE)','Public domain.']};
+function aboutDialog(){const v=DESK?(window._dv||APP_VER):APP_VER;
+ const rows=Object.entries(BIBLE_CREDITS).filter(([id])=>S.bibles.some(b=>b.id===id)||id==='kjv').map(([id,[n,t]])=>h('div',{style:'display:flex;flex-direction:column;gap:2px'},h('b',null,n),h('span',{class:'mut',style:'font-size:12px;white-space:normal'},t)));
+ modal({title:'About ZionPro',cls:'mid',body:h('div',{style:'display:flex;flex-direction:column;gap:10px'},
+  h('div',null,h('b',{style:'font-size:16px'},'ZionPro'),h('span',{class:'mut'},'  version '+v)),
+  h('p',{style:'margin:0'},'ZionPro is church presentation software. © ZionPro. All rights reserved.'),
+  h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Bible translations')),
+  h('p',{class:'hint',style:'margin:0'},'ZionPro does not own, and does not claim ownership of, any Bible translation. Every translation belongs to its copyright holder, who is named below. We acknowledge and thank them. The translations are provided so churches can read and display Scripture in their services.'),
+  ...rows,
+  h('p',{class:'hint',style:'margin:0'},'Please keep to each publisher\'s own rules for quoting their text, for example on printed material, online streams and recordings. If you own the rights to a translation shown here and have a concern, please contact us on WhatsApp +1 (240) 498-2070 and we will respond.'),
+  h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Songs')),
+  h('p',{class:'hint',style:'margin:0'},'Songs you add belong to their authors and publishers. Report your CCLI usage under your own church licence.')),
+  actions:[h('button',{class:'btn',onclick:e=>e.target.closest('.mback').querySelector('.modal h2 button').click()},'Close')]});}
 /* ---------- Bible translations ---------- */
 function bibleManager(){const box=h('div',{style:'display:flex;flex-direction:column;gap:8px'});
- const draw=()=>{box.replaceChildren(...S.bibles.map(b=>{const n=Object.values(BIBLES[b.id]?.data||{}).reduce((a,c)=>a+Object.keys(c).length,0);return h('div',{class:'li',style:'cursor:default'},ico('book'),h('div',{class:'t'},b.abbr+' · '+b.name,h('br'),h('small',null,(b.builtin?'Built in, public domain. Chapters download the first time you use them, then stay on this device · ':b.bundled?'Bundled with this app (loads when used) · ':b.online?'Chapters are fetched online when needed · ':'Imported · ')+n+' chapters stored · '+(b.lang||''))),b.builtin||b.bundled?null:h('button',{class:'btn sm danger',onclick:async()=>{if(await ask(`Remove ${b.abbr}?`,'Remove',true)){S.bibles=S.bibles.filter(x=>x!==b);delete BIBLES[b.id];if(S.settings.bibleId===b.id)S.settings.bibleId='kjv';OP.bib.bibleId=null;save();draw();renderLib();}}},ico('trash')));}));};
+ const draw=()=>{box.replaceChildren(...S.bibles.map(b=>{const n=Object.values(BIBLES[b.id]?.data||{}).reduce((a,c)=>a+Object.keys(c).length,0);return h('div',{class:'li',style:'cursor:default'},ico('book'),h('div',{class:'t'},b.abbr+' · '+b.name,h('br'),h('small',null,(b.builtin?'Built in, public domain. Chapters download the first time you use them, then stay on this device · ':b.bundled?'Bundled with this app (loads when used) · ':b.dl?'Downloaded to this device · ':b.online?'Chapters are fetched online when needed · ':'Imported · ')+n+' chapters stored · '+(b.lang||''))),b.builtin||b.bundled?null:h('button',{class:'btn sm danger',onclick:async()=>{if(await ask(`Remove ${b.abbr}?`,'Remove',true)){S.bibles=S.bibles.filter(x=>x!==b);delete BIBLES[b.id];if(S.settings.bibleId===b.id)S.settings.bibleId='kjv';OP.bib.bibleId=null;save();draw();renderLib();}}},ico('trash')));}));};
  const nm=inp('',{placeholder:'Translation name (e.g. Yoruba Bible)'}),ab=inp('',{placeholder:'Abbreviation'}),lg=inp('Yoruba',{placeholder:'Language'});
  const addTr=(meta,data)=>{S.bibles.push(meta);BIBLES[meta.id]={name:meta.name,abbr:meta.abbr,data:data||{},online:meta.online};if(data)kvSet('b:'+meta.id,data);save();draw();renderLib();};
  const m=modal({title:'Bible translations',cls:'mid',body:[h('p',{class:'hint'},'Only add public-domain or properly licensed texts. The King James Version is built in. Add other translations below.'),box,
-  h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Add online (needs internet, then cached on this device)')),h('div',{class:'row'},[['web','World English Bible'],['bbe','Bible in Basic English']].map(([k,l])=>h('button',{class:'btn',onclick:()=>{if(S.bibles.some(b=>b.online===k))return toast('Already added.');addTr({id:'on-'+k,name:l,abbr:k.toUpperCase()==='KJV'?'KJV+':k.toUpperCase(),lang:'English',online:k},{});toast(l+' added. Chapters load as you open them.');}},ico('plus'),l))),
+  ...(()=>{const left=OPTB.filter(o=>!S.bibles.some(b=>b.id===o.id));if(!left.length)return[];return[h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Download a translation (one time, then it works offline)')),...left.map(o=>{const bt=h('button',{class:'btn sm pri',onclick:async()=>{bt.disabled=true;bt.textContent='Downloading…';try{await bibleDownload(o);toast(o.abbr+' is ready.');draw();renderLib();m.close();bibleManager();}catch(e){toast(e.message,4500);bt.disabled=false;bt.textContent='Download';}}},ico('download'),'Download');return h('div',{class:'li',style:'cursor:default'},ico('book'),h('div',{class:'t'},o.abbr+' · '+o.name,h('br'),h('small',null,(BIBLE_CREDITS[o.id]||[])[1]||'')),bt);})];})(),h('div',{class:'mlabel'},h('span',{style:'color:var(--mut)'},'Add online (needs internet, then cached on this device)')),h('div',{class:'row'},[['web','World English Bible'],['bbe','Bible in Basic English']].map(([k,l])=>h('button',{class:'btn',onclick:()=>{if(S.bibles.some(b=>b.online===k))return toast('Already added.');addTr({id:'on-'+k,name:l,abbr:k.toUpperCase()==='KJV'?'KJV+':k.toUpperCase(),lang:'English',online:k},{});toast(l+' added. Chapters load as you open them.');}},ico('plus'),l))),
   h('div',{class:'mlabel',style:'margin-top:6px'},h('span',{style:'color:var(--mut)'},'Import a Bible file (any language)')),h('div',{class:'g3'},lab('Name',nm),lab('Abbreviation',ab),lab('Language',lg)),h('p',{class:'hint'},'Accepted: JSON ({"John":{"3":{"16":"…"}}}, or a list of books with chapters), or text with one verse per line like "John 3:16 For God so loved…".'),
   h('div',{class:'row'},h('button',{class:'btn pri',onclick:async()=>{if(!nm.value.trim()||!ab.value.trim())return toast('Enter a name and abbreviation first.');const f=(await pickFile('.json,.txt,text/plain,application/json'))[0];if(!f)return;const data=importBibleText(await readText(f));if(!data)return toast('No verses were recognised in that file.');addTr({id:uid(),name:nm.value.trim(),abbr:ab.value.trim().toUpperCase(),lang:lg.value.trim()},data);toast('Imported '+Object.keys(data).length+' books');nm.value=ab.value='';}},ico('upload'),'Choose file and import'))],actions:[h('button',{class:'btn pri',onclick:()=>m.close()},'Done')]});draw();}
 

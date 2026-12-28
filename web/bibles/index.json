@@ -1,1 +1,49 @@
-{"bibles":[]}
+{
+ "bibles": [
+  {
+   "id": "nkjv",
+   "name": "New King James Version",
+   "abbr": "NKJV",
+   "lang": "en",
+   "file": "bibles/nkjv.json",
+   "lazy": true,
+   "optional": true
+  },
+  {
+   "id": "niv",
+   "name": "New International Version",
+   "abbr": "NIV",
+   "lang": "en",
+   "file": "bibles/niv.json",
+   "lazy": true,
+   "optional": true
+  },
+  {
+   "id": "nlt",
+   "name": "New Living Translation",
+   "abbr": "NLT",
+   "lang": "en",
+   "file": "bibles/nlt.json",
+   "lazy": true,
+   "optional": true
+  },
+  {
+   "id": "nasb",
+   "name": "New American Standard Bible",
+   "abbr": "NASB",
+   "lang": "en",
+   "file": "bibles/nasb.json",
+   "lazy": true,
+   "optional": true
+  },
+  {
+   "id": "esv",
+   "name": "English Standard Version",
+   "abbr": "ESV",
+   "lang": "en",
+   "file": "bibles/esv.json",
+   "lazy": true,
+   "optional": true
+  }
+ ]
+}
