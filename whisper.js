@@ -3,7 +3,8 @@
 const fs=require('fs'),path=require('path'),https=require('https'),os=require('os');
 const {spawn,execFile}=require('child_process');
 const MODELS={'tiny.en':{mb:75,label:'Fast (small download)'},'base.en':{mb:148,label:'Balanced (recommended)'},'small.en':{mb:488,label:'Most accurate (slower)'}};
-const MODEL_URL=m=>`https://huggingface.co/ggml-org/whisper.cpp/resolve/main/ggml-${m}.bin`;
+const MODEL_URLS=m=>[`https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-${m}.bin`,`https://huggingface.co/ggerganov/whisper.cpp/resolve/main/models/ggml-${m}.bin`,`https://huggingface.co/ggml-org/whisper.cpp/resolve/main/ggml-${m}.bin`];
+const ZIP_URLS=['https://github.com/ggml-org/whisper.cpp/releases/latest/download/whisper-bin-x64.zip','https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.2/whisper-bin-x64.zip','https://github.com/ggml-org/whisper.cpp/releases/download/v1.8.2/whisper-bin-x64.zip','https://github.com/ggerganov/whisper.cpp/releases/download/v1.8.2/whisper-bin-x64.zip'];
 const REL_API='https://api.github.com/repos/ggml-org/whisper.cpp/releases/latest';
 function make(dir,opts={}){
  const bin=path.join(dir,'bin'),mdir=path.join(dir,'models');const o=Object.assign({getJson:null,download:null,bundled:null},opts);const bb=o.bundled?path.join(o.bundled,'bin'):null,bm=o.bundled?path.join(o.bundled,'models'):null;
@@ -15,15 +16,16 @@ function make(dir,opts={}){
  function get(url,{json=false,headers={}}={}){return new Promise((res,rej)=>{const go=(u,n)=>{if(n>6)return rej(new Error('Too many redirects'));https.get(u,{headers:{'User-Agent':'ZionPro',...headers}},r=>{if([301,302,303,307,308].includes(r.statusCode)&&r.headers.location){r.resume();return go(new URL(r.headers.location,u).href,n+1);}if(r.statusCode!==200){r.resume();return rej(new Error('Download failed ('+r.statusCode+')'));}res(r);}).on('error',rej);};go(url,0);});}
  async function dl(url,dest,onP){if(o.download)return o.download(url,dest,onP);const r=await get(url);const tot=+r.headers['content-length']||0;let got=0;const tmp=dest+'.part';fs.mkdirSync(path.dirname(dest),{recursive:true});
   await new Promise((res,rej)=>{const w=fs.createWriteStream(tmp);r.on('data',c=>{got+=c.length;onP&&onP(tot?got/tot:0,got,tot);});r.pipe(w);w.on('finish',res);w.on('error',rej);r.on('error',rej);});fs.renameSync(tmp,dest);}
+ async function first(urls,dest,onP){let last=null;for(const u of urls){try{await dl(u,dest,onP);return;}catch(e){last=e;}}throw last||new Error('Download failed');}
  function unzip(zip,to){return new Promise((res,rej)=>{fs.mkdirSync(to,{recursive:true});const cb=e=>e?rej(e):res();if(win)execFile('powershell.exe',['-NoProfile','-Command',`Expand-Archive -LiteralPath '${zip.replace(/'/g,"''")}' -DestinationPath '${to.replace(/'/g,"''")}' -Force`],{windowsHide:true},cb);else execFile('unzip',['-o','-q',zip,'-d',to],cb);});}
  async function install(model,onP){model=MODELS[model]?model:'base.en';const say=(p,t)=>onP&&onP({step:t,p});
   if(!cli()){say(0,'Finding the speech program…');let url=null;
    let rel={};try{rel=o.getJson?await o.getJson(REL_API):JSON.parse(await new Promise(async(res,rej)=>{try{const r=await get(REL_API,{headers:{Accept:'application/vnd.github+json'}});let b='';r.on('data',c=>b+=c);r.on('end',()=>res(b));}catch(e){rej(e);}}));}catch{}
    const a=(rel.assets||[]).find(x=>/^whisper-bin-x64\.zip$/.test(x.name))||(rel.assets||[]).find(x=>/bin.*x64.*\.zip$/i.test(x.name)&&!/cublas|blas|cuda/i.test(x.name));
-   url=a?a.browser_download_url:'https://github.com/ggml-org/whisper.cpp/releases/latest/download/whisper-bin-x64.zip';
-   const zip=path.join(os.tmpdir(),'zionpro-whisper.zip');await dl(url,zip,p=>say(p*.3,'Downloading the speech program…'));say(.3,'Unpacking…');await unzip(zip,bin);try{fs.unlinkSync(zip);}catch{}
+   const urls=(a?[a.browser_download_url]:[]).concat(ZIP_URLS);
+   const zip=path.join(os.tmpdir(),'zionpro-whisper.zip');await first(urls,zip,p=>say(p*.3,'Downloading the speech program…'));say(.3,'Unpacking…');await unzip(zip,bin);try{fs.unlinkSync(zip);}catch{}
    if(!cli())throw new Error('The speech program could not be unpacked.');}
-  if(!fs.existsSync(modelPath(model))){await dl(MODEL_URL(model),modelPath(model),p=>say(.3+p*.7,'Downloading the language model ('+MODELS[model].mb+' MB)…'));}
+  if(!fs.existsSync(modelPath(model))){await first(MODEL_URLS(model),modelPath(model),p=>say(.3+p*.7,'Downloading the language model ('+MODELS[model].mb+' MB)…'));}
   say(1,'Ready');return status(model);}
  let busy=0;
  /* wav: Buffer with a 16 kHz mono PCM WAV. Returns the words as text. */
