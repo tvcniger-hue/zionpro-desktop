@@ -18,7 +18,7 @@ function createMain(){
  main.on('closed',()=>{main=null;for(const k in displays){try{displays[k].destroy();}catch{}}app.quit();});}
 function currentDisplayId(){try{return screen.getDisplayMatching(main.getBounds()).id;}catch{return screen.getPrimaryDisplay().id;}}
 ipcMain.handle('zp:displays',()=>{const cur=currentDisplayId();return screen.getAllDisplays().map((d,i)=>({id:d.id,label:d.label||('Display '+(i+1)),x:d.bounds.x,y:d.bounds.y,w:d.bounds.width,h:d.bounds.height,primary:d.id===screen.getPrimaryDisplay().id,current:d.id===cur}));});
-ipcMain.handle('zp:openDisplay',(e,o)=>{const n=[1,2,3].includes(o&&o.n)?o.n:1;const old=displays[n];if(old&&!old.isDestroyed())old.destroy();
+ipcMain.handle('zp:openDisplay',(e,o)=>{const n=[1,2,3,4,5].includes(o&&o.n)?o.n:1;const old=displays[n];if(old&&!old.isDestroyed())old.destroy();
  const d=screen.getAllDisplays().find(x=>x.id===(o&&o.displayId));const url=`http://localhost:${PORT}/#display${n>1?n:''}`;
  let w;
  if(d&&!o.windowed){w=new BrowserWindow({x:d.bounds.x,y:d.bounds.y,width:d.bounds.width,height:d.bounds.height,frame:false,show:false,backgroundColor:'#000',autoHideMenuBar:true,skipTaskbar:false,fullscreenable:true,webPreferences:webPrefs});
