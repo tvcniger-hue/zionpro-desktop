@@ -3,6 +3,7 @@ contextBridge.exposeInMainWorld('zionDesktop',{
  version:'1.0.0',
  appVersion:()=>ipcRenderer.invoke('zp:appVersion'),
  checkUpdates:()=>ipcRenderer.invoke('zp:checkUpdates'),
+ onUpdate:cb=>{ipcRenderer.on('zp:update',(e,d)=>cb(d));},updateState:()=>ipcRenderer.invoke('zp:updateState'),installUpdate:()=>ipcRenderer.invoke('zp:installUpdate'),online:()=>ipcRenderer.send('zp:online'),
  displays:()=>ipcRenderer.invoke('zp:displays'),
  openDisplay:o=>ipcRenderer.invoke('zp:openDisplay',o),
  closeDisplays:()=>ipcRenderer.invoke('zp:closeDisplays'),

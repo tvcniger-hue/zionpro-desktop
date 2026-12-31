@@ -1,4 +1,4 @@
-const {app,BrowserWindow,ipcMain,screen,session,desktopCapturer,Menu,shell,dialog}=require('electron');
+const {app,BrowserWindow,ipcMain,screen,session,desktopCapturer,Menu,shell,dialog,net}=require('electron');
 const path=require('path'),fs=require('fs'),crypto=require('crypto');
 const {startServer}=require('./server'),{startStream}=require('./stream');
 app.commandLine.appendSwitch('disable-renderer-backgrounding');app.commandLine.appendSwitch('disable-background-timer-throttling');app.commandLine.appendSwitch('disable-features','CalculateNativeWinOcclusion');
@@ -71,13 +71,19 @@ ipcMain.handle('zp:whTranscribe',async(e,buf,o)=>{try{return{ok:true,text:await 
 ipcMain.handle('zp:whRemove',()=>whisper.remove());
 
 /* Updates: checks GitHub for a newer version, downloads it quietly, and installs it only when ZionPro is closed, so a service is never interrupted. */
-let updater=null,manualCheck=false;
+let updater=null,manualCheck=false,pendingUpd=null,checking=false;
+function tellApp(ch,p){try{if(main&&!main.isDestroyed())main.webContents.send(ch,p);}catch{}}
+function quietCheck(){if(!updater||checking||pendingUpd)return;try{if(net&&net.isOnline&&!net.isOnline())return;}catch{}checking=true;try{updater.checkForUpdates().catch(()=>{}).finally(()=>{checking=false;});}catch{checking=false;}}
+ipcMain.handle('zp:updateState',()=>pendingUpd?{state:'ready',version:pendingUpd}:null);
+ipcMain.handle('zp:installUpdate',()=>{if(updater&&pendingUpd){try{updater.quitAndInstall();}catch{}}});
+ipcMain.on('zp:online',()=>quietCheck());
 function setupUpdates(){if(!app.isPackaged)return;try{updater=require('electron-updater').autoUpdater;}catch{return;}
  updater.autoDownload=true;updater.autoInstallOnAppQuit=true;
- updater.on('update-downloaded',i=>{dialog.showMessageBox(main||undefined,{type:'info',title:'ZionPro update',message:'ZionPro '+i.version+' is ready.',detail:'It will install the next time you close ZionPro. Nothing changes during a service.',buttons:['OK','Restart and install now'],defaultId:0}).then(r=>{if(r.response===1)updater.quitAndInstall();});});
+ updater.on('update-available',i=>{tellApp('zp:update',{state:'downloading',version:i.version});});
+ updater.on('update-downloaded',i=>{pendingUpd=i.version;tellApp('zp:update',{state:'ready',version:i.version});if(!main||main.isDestroyed()||main.webContents.isLoading())return;});
  updater.on('update-not-available',()=>{if(manualCheck){manualCheck=false;dialog.showMessageBox(main||undefined,{type:'info',title:'ZionPro update',message:'You have the latest version ('+app.getVersion()+').'});}});
  updater.on('error',e=>{if(manualCheck){manualCheck=false;dialog.showMessageBox(main||undefined,{type:'warning',title:'ZionPro update',message:'Could not check for updates.',detail:'Check the internet connection and try again.\n\n'+(e&&e.message||'')});}});
- setTimeout(()=>{try{updater.checkForUpdates().catch(()=>{});}catch{}},15000);}
+ setTimeout(quietCheck,15000);setInterval(quietCheck,20*60*1000);}
 function checkNow(){if(!updater){dialog.showMessageBox(main||undefined,{type:'info',title:'ZionPro update',message:'Updates work in the installed app only.'});return;}manualCheck=true;try{updater.checkForUpdates().catch(()=>{});}catch{}}
 app.on('second-instance',()=>{if(main){if(main.isMinimized())main.restore();main.focus();}});
 app.whenReady().then(async()=>{
